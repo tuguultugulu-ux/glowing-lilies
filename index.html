@@ -27,6 +27,7 @@
   }
   button, input, textarea { font: inherit; color: inherit; }
   button { cursor: pointer; }
+  button:disabled { cursor: default; opacity: .6; }
   :focus:not(:focus-visible) { outline: none; } /* no ring after a tap, a ring for keyboards */
   :focus-visible { outline: 2px solid var(--blush); outline-offset: 3px; }
 
@@ -687,6 +688,7 @@ for (const field of [reply, signature]) {
   field.addEventListener('input', () => {
     remember('reply-draft', JSON.stringify(current()));
     say('');
+    mailFailed = false;
     $('linkbox').hidden = true;
     prepare();
   });
@@ -699,12 +701,45 @@ function compose(open) {
   finger.on = false;
   say('');
 }
+// Her letter goes to the inbox behind this Web3Forms key. The key is meant to be public and does not
+// show the address. While it is empty, the letter travels as a link instead.
+let mailKey = '890f298e-a21b-4ca2-8567-3c76b8067a2f', mailFailed = false, mailed = '';
+async function mail({ n, t }) {
+  try {
+    const response = await fetch('https://api.web3forms.com/submit', {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json', Accept: 'application/json' },
+      body: JSON.stringify({ access_key: mailKey, subject: 'Хүслэнгээс захиа ирлээ ♡', name: n || 'Хүслэн', message: t }),
+      signal: AbortSignal.timeout?.(12000),
+    });
+    return response.ok && (await response.json()).success === true;
+  } catch {
+    return false;
+  }
+}
 $('write').addEventListener('click', () => compose(true));
 $('back').addEventListener('click', () => compose(false));
 document.addEventListener('keydown', e => { if (e.key === 'Escape' && writing) compose(false); });
 $('send').addEventListener('click', async () => {
   const message = current();
   if (!message.t) { say('Эхлээд хэдэн үг бичээрэй ♡'); reply.focus(); return; }
+  if (mailKey && !mailFailed) {
+    const key = JSON.stringify(message);
+    if (key === mailed) { say('Энэ захиа аль хэдийн очсон ♡'); return; }
+    $('send').disabled = true;
+    say('Илгээж байна…');
+    const sent = await mail(message);
+    $('send').disabled = false;
+    if (sent) {
+      mailed = key;
+      say('Захиа чинь очлоо ♡');
+      arpeggio([2, 4, 5, 7], .12);
+    } else {
+      mailFailed = true; // the next press sends it as a link instead
+      say('Илгээж чадсангүй. Дахин дарж холбоосоор явуулаарай ♡');
+    }
+    return;
+  }
   if (prepared.key !== JSON.stringify(message)) await prepare();
   const url = prepared.url;
   if (navigator.share) {
