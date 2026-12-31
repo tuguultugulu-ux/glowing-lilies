@@ -41,10 +41,11 @@
   #stage { position: fixed; top: var(--top); left: calc(50% - var(--w) / 2); width: var(--w); height: var(--h); pointer-events: none; display: none; }
   body.warped #stage { display: block; }
   body.warped video.show { opacity: .01; transition: none; }
-  /* soften the picture's edges so it melts into the screen around it */
-  body.fade-top video, body.fade-top #stage { -webkit-mask-image: linear-gradient(transparent, #000 9%); mask-image: linear-gradient(transparent, #000 9%); }
-  body.wide video, body.wide #stage { -webkit-mask-image: linear-gradient(90deg, transparent, #000 10%, #000 90%, transparent); mask-image: linear-gradient(90deg, transparent, #000 10%, #000 90%, transparent); }
-  #fx { position: fixed; inset: 0; width: 100%; height: 100%; pointer-events: none; mix-blend-mode: screen; }
+  /* soften the picture's edges so it melts into the screen around it (a still layer is lighter than masking a moving one) */
+  #veil { position: fixed; top: var(--top); left: calc(50% - var(--w) / 2); width: var(--w); height: var(--h); pointer-events: none; }
+  body.fade-top #veil { background: linear-gradient(var(--night), transparent 9%); }
+  body.wide #veil { background: linear-gradient(90deg, var(--night), transparent 10%, transparent 90%, var(--night)); }
+  #fx { position: fixed; inset: 0; width: 100%; height: 100%; pointer-events: none; }
 
   .screen {
     position: fixed; inset: 0; display: flex; flex-direction: column; align-items: center; box-sizing: border-box;
@@ -171,12 +172,14 @@
   body.bloomed #dock { opacity: 1; visibility: visible; }
   body.received #write { display: none; }
 
-  #ring {
-    position: fixed; width: calc(var(--w) * .14); height: calc(var(--w) * .14); margin: calc(var(--w) * -.07); left: -99px; top: -99px;
-    border: 2px solid var(--blush); border-radius: 50%; box-shadow: 0 0 14px var(--ribbon), inset 0 0 14px var(--ribbon);
-    opacity: 0; pointer-events: none;
+  /* a small hand that taps at the closed bud until it is opened */
+  #pointer {
+    --hand: clamp(30px, calc(var(--w) * .11), 58px);
+    position: fixed; left: -99px; top: -99px; width: var(--hand); height: var(--hand); margin: calc(var(--hand) * -.09) 0 0 calc(var(--hand) * -.375);
+    transform-origin: 37.5% 9%; transform: rotate(-28deg); opacity: 0; transition: opacity .5s; pointer-events: none;
+    filter: drop-shadow(0 2px 3px rgba(0,0,0,.6)) drop-shadow(0 0 7px var(--ribbon));
   }
-  body.bloomed:not(.budded) #ring { animation: ring 1.9s ease-out infinite; }
+  body.bloomed:not(.budded) #pointer { opacity: 1; animation: point 1.3s ease-in-out infinite; }
 
   #sound, #credit { position: fixed; top: max(8px, env(safe-area-inset-top)); }
   #sound { right: 6px; z-index: 4; font-size: 19px; }
@@ -184,15 +187,14 @@
   #credit { left: 12px; margin: 0; padding-top: 12px; font-size: 14px; color: #000; opacity: 0; transition: opacity 1s; pointer-events: none; }
   body.art #credit { opacity: 1; }
   body.wide #credit { top: auto; bottom: 10px; }
-  body.writing #caption, body.writing #tip, body.writing #dock, body.writing #ring, body.writing #credit { visibility: hidden; }
+  body.writing #caption, body.writing #tip, body.writing #dock, body.writing #pointer, body.writing #credit { visibility: hidden; }
   #loading { position: fixed; top: 50%; width: 100%; text-align: center; font-size: 22px; pointer-events: none; }
 
   @keyframes float { 50% { transform: translateY(-1.1vh) rotate(.4deg); } }
-  @keyframes ink { from { opacity: 0; filter: blur(4px); transform: translateY(-.12em); } }
-  @keyframes ring { from { transform: scale(.35); opacity: 1; } to { transform: scale(1.3); opacity: 0; } }
+  @keyframes ink { from { opacity: 0; transform: translateY(-.12em); } }
+  @keyframes point { 0%, 100% { transform: rotate(-28deg) translateY(18%); } 50% { transform: rotate(-28deg); } }
   @media (prefers-reduced-motion: reduce) {
-    #envelope, body.bloomed:not(.budded) #ring { animation: none; }
-    body.bloomed:not(.budded) #ring { opacity: .8; }
+    #envelope, body.bloomed:not(.budded) #pointer { animation: none; }
     .c.on, #caption span { animation: none; }
   }
 </style>
@@ -203,7 +205,7 @@
 <video id="bud" muted playsinline preload="auto" aria-hidden="true"></video>
 <video id="alive2" muted loop playsinline preload="auto" aria-hidden="true"></video>
 <canvas id="stage" width="720" height="1280" aria-hidden="true"></canvas>
-<div id="ring"></div>
+<div id="veil"></div>
 <canvas id="fx" aria-hidden="true"></canvas>
 
 <svg width="0" height="0" style="position:absolute" aria-hidden="true">
@@ -249,6 +251,10 @@
   <button id="again" class="quiet">дахин үзэх</button>
 </div>
 
+<svg id="pointer" viewBox="0 0 24 24" aria-hidden="true">
+  <path fill="#fffaf3" stroke="#8e1f52" stroke-width="1" stroke-linejoin="round" d="M9 2.2c1 0 1.8.8 1.8 1.8v6.400l1 .2V9.200c0-.9.7-1.500 1.5-1.500s1.500.6 1.500 1.500v1.900l.6.1v-.7c0-.8.6-1.400 1.4-1.400s1.400.6 1.400 1.400v1.400l.6.100c0-.8.5-1.300 1.200-1.300s1.200.6 1.200 1.400v4.600c0 3.700-2.600 6.400-6.300 6.400h-1.300c-2.200 0-3.700-.8-5-2.500l-4-5.400c-.6-.8-.4-1.8.3-2.300.7-.6 1.700-.4 2.300.3l1.500 1.800V4c0-1 .8-1.800 1.800-1.8z"/>
+</svg>
+
 <div id="compose" class="screen" role="dialog" aria-labelledby="compose-title">
   <div id="sheet" class="paper">
     <div class="page"></div>
@@ -273,7 +279,7 @@
 const LETTER = [
   'Хүслэн ээ,', '',
   'Чи бол миний сэтгэлийг', 'догдлуулсан хүн.', '',
-  '2026 онд миний уулзсан', 'хамгийн сайхан хүн бол чи.', '',
+  '2026 оны миний бэлэг', 'чи байлаа.', '',
   'Чи үнэхээр эрч хүчтэй,', 'бас хөгжилтэй.', '',
   'Чи маш хөөрхөн.', '',
   'Чи яг байгаагаараа л', 'төгс шүү.', '',
@@ -293,7 +299,7 @@ CAPTIONS.push([Infinity, Infinity, 'бас нэг цэцэг\nчамд зори�
 // the very last thing on screen
 CAPTIONS.push([Infinity, Infinity, 'Шинэ жилийн\nмэнд хүргэе!\n2027 ✦']);
 // shown one after another when a flower is touched
-const NOTES = ['хөөрхөн ♡', 'эрч хүчтэй ✦', 'хөгжилтэй ✿', 'чи төгс шүү ♡', 'сэтгэл догдлуулдаг ✦', 'байгаагаараа л сайхан ♡', '2026 оны хамгийн сайхан хүн ♡'];
+const NOTES = ['хөөрхөн ♡', 'эрч хүчтэй ✦', 'хөгжилтэй ✿', 'чи төгс шүү ♡', 'сэтгэл догдлуулдаг ✦', 'байгаагаараа л сайхан ♡', '2026 оны миний бэлэг ♡'];
 
 const $ = id => document.getElementById(id);
 const grow = $('grow'), alive = $('alive'), bud = $('bud'), alive2 = $('alive2');
@@ -327,18 +333,18 @@ function resize() {
   body.classList.toggle('wide', wide);
   body.classList.toggle('tall', !wide && top >= 100);
   body.classList.toggle('fade-top', !wide && top > 4);
-  const dpr = Math.min(window.devicePixelRatio || 1, 2);
+  const dpr = Math.min(window.devicePixelRatio || 1, 1.5);
   fx.width = W * dpr;
   fx.height = H * dpr;
   fx.getContext('2d').setTransform(dpr, 0, 0, dpr, 0, 0);
-  placeRing();
+  placePointer();
 }
-// the pulsing circle that invites a tap on the closed bud
-function placeRing() {
+// puts the little hand on the closed bud
+function placePointer() {
   if (!bodies.length) return;
   const [x, y] = toScreen(...bodies[2].points[2]);
-  $('ring').style.left = x + 'px';
-  $('ring').style.top = y + 'px';
+  $('pointer').style.left = x + 'px';
+  $('pointer').style.top = y + 'px';
 }
 window.addEventListener('resize', resize);
 resize();
@@ -389,6 +395,31 @@ function rustle(strength) {
   gain.gain.value = clamp(strength * .1, .02, .09);
   source.connect(band).connect(gain).connect(master);
   source.start();
+}
+// a pen on paper: one short scratch for each letter as it appears, a firmer one where the nib lands on a new word
+let grain = null;
+function scratch(landing) {
+  if (!soundOn || !audio || audio.state !== 'running') return;
+  if (!grain) {
+    grain = audio.createBuffer(1, audio.sampleRate, audio.sampleRate);
+    const data = grain.getChannelData(0);
+    for (let i = 0, rough = 1; i < data.length; i++) {
+      if (i % 110 === 0) rough = .2 + .8 * Math.random() ** 2; // the tooth of the paper
+      data[i] = (Math.random() * 2 - 1) * rough;
+    }
+  }
+  const at = audio.currentTime, length = random(.045, .085);
+  const source = audio.createBufferSource(), band = audio.createBiquadFilter(), gain = audio.createGain();
+  source.buffer = grain;
+  band.type = 'bandpass';
+  band.Q.value = .9;
+  band.frequency.setValueAtTime(random(2400, 4000), at);
+  band.frequency.linearRampToValueAtTime(random(2400, 5000), at + length);
+  gain.gain.setValueAtTime(.0001, at);
+  gain.gain.exponentialRampToValueAtTime(random(.22, .36) * (landing ? 1.4 : 1), at + .008);
+  gain.gain.exponentialRampToValueAtTime(.0001, at + length);
+  source.connect(band).connect(gain).connect(master);
+  source.start(at, Math.random() * .9, length);
 }
 $('sound').setAttribute('aria-pressed', soundOn);
 $('sound').addEventListener('click', () => {
@@ -478,6 +509,7 @@ let typeTimer = 0, received = false;
 function typeNext(i) {
   if (i >= chars.length) return finishTyping();
   chars[i].classList.add('on');
+  if (chars[i].textContent.trim()) scratch(!i || !chars[i - 1].textContent.trim());
   if (received) chars[i].scrollIntoView({ block: 'nearest' });
   const pause = /[,.!?]/.test(chars[i].textContent) ? 260 : received ? 34 : 48;
   typeTimer = setTimeout(typeNext, pause, i + 1);
@@ -740,7 +772,7 @@ const isFlower = b => b.kind === 'flower' || b.kind === 'orchid' || (b.kind === 
 
 fetch('rig.json?v=4').then(r => r.json()).then(rig => {
   bodies = rig.bodies.map((b, i) => ({ ...b, ...KINDS[b.kind], phase: i * 1.7, x: 0, y: 0, vx: 0, vy: 0, a: 0, va: 0, shed: 0 }));
-  placeRing();
+  placePointer();
 });
 
 // where a point of a part is right now
@@ -849,60 +881,100 @@ function physics(now) {
   });
 }
 
-/* draws the current video with every part bent by its spring */
+/* Draws the current video on a fine net and bends the net with every part's spring. Moving the
+   net's corners is far lighter than working the bend out for every pixel, so phones keep up. */
 const stage = $('stage');
 const weightsImage = new Image();
-weightsImage.src = 'weights.png?v=4';
-let glx = null, broken = false, uni = {}, sheets = [], shown = null, fade = 1;
+const ACROSS = 90, DOWN = 160, TALL = 16 / 9, CORNERS = (ACROSS + 1) * (DOWN + 1);
+let glx = null, broken = false, net = null, uni = {}, spots = null, sheets = [], shown = null, fade = 1, uploaded = -1, uploadedAt = 0;
+const pushes = new Float32Array(18 * 3);
 
-const VERTEX = `attribute vec2 corner; varying vec2 uv;
-void main() { uv = vec2(corner.x + 1.0, 1.0 - corner.y) * 0.5; gl_Position = vec4(corner, 0.0, 1.0); }`;
-// 18 parts, three to a tile of the weight map; see rig.py
+// count each video's new pictures, so that each one is copied to the graphics chip only once
+const counted = 'requestVideoFrameCallback' in HTMLVideoElement.prototype;
+videos.forEach(v => {
+  v.frames = 0;
+  if (!counted) return;
+  const next = () => { v.frames++; v.requestVideoFrameCallback(next); };
+  v.requestVideoFrameCallback(next);
+});
+
+const VERTEX = `attribute vec2 home, spot; varying vec2 uv;
+void main() { uv = home; gl_Position = vec4(spot.x * 2.0 - 1.0, 1.0 - spot.y * 2.0, 0.0, 1.0); }`;
 const FRAGMENT = `#ifdef GL_FRAGMENT_PRECISION_HIGH
 precision highp float;
 #else
 precision mediump float;
 #endif
 varying vec2 uv;
-uniform sampler2D now, before, weights;
-uniform float fade, opened;
-uniform vec3 push[18];
-uniform vec2 seat[18];
-const float TALL = 1.7777778;
-vec3 map(float column, vec2 at) {
-  vec2 half_pixel = vec2(0.5 / 270.0, 0.5 / 480.0);
-  vec2 inside = clamp(at, half_pixel, 1.0 - half_pixel);
-  vec2 closed = (vec2(column, 0.0) + inside) / vec2(6.0, 2.0);
-  vec2 open = closed + vec2(0.0, 0.5);
-  if (opened <= 0.0) return texture2D(weights, closed).rgb;
-  if (opened >= 1.0) return texture2D(weights, open).rgb;
-  return mix(texture2D(weights, closed).rgb, texture2D(weights, open).rgb, opened);
-}
-vec2 part(float weight, vec3 spring, vec2 centre, vec2 p) {
-  vec2 q = p - centre;
-  return weight * spring.xy + smoothstep(0.6, 1.0, weight) * spring.z * vec2(-q.y, q.x);
-}
-vec2 moved(vec2 at) {
-  vec2 p = vec2(at.x, at.y * TALL);
-  vec3 a = map(0.0, at), b = map(1.0, at), c = map(2.0, at), d = map(3.0, at), e = map(4.0, at), f = map(5.0, at);
-  return part(a.r, push[0], seat[0], p) + part(a.g, push[1], seat[1], p) + part(a.b, push[2], seat[2], p)
-    + part(b.r, push[3], seat[3], p) + part(b.g, push[4], seat[4], p) + part(b.b, push[5], seat[5], p)
-    + part(c.r, push[6], seat[6], p) + part(c.g, push[7], seat[7], p) + part(c.b, push[8], seat[8], p)
-    + part(d.r, push[9], seat[9], p) + part(d.g, push[10], seat[10], p) + part(d.b, push[11], seat[11], p)
-    + part(e.r, push[12], seat[12], p) + part(e.g, push[13], seat[13], p) + part(e.b, push[14], seat[14], p)
-    + part(f.r, push[15], seat[15], p) + part(f.g, push[16], seat[16], p) + part(f.b, push[17], seat[17], p);
-}
-void main() {
-  vec2 scale = vec2(1.0, 1.0 / TALL);
-  vec2 first = moved(uv) * scale;
-  vec2 from = uv - moved(uv - first) * scale;
-  gl_FragColor = mix(texture2D(before, from), texture2D(now, from), fade);
-}`;
+uniform sampler2D now, before;
+uniform float fade;
+void main() { gl_FragColor = mix(texture2D(before, uv), texture2D(now, uv), fade); }`;
 
-function texture(filter) {
+// Which parts hold each corner, read once from the weight map (see rig.py): six tiles across with
+// three parts each, the closed bud in the upper row and the open one below.
+function weave() {
+  const sheet = document.createElement('canvas');
+  sheet.width = weightsImage.naturalWidth;
+  sheet.height = weightsImage.naturalHeight;
+  const g = sheet.getContext('2d', { willReadFrequently: true });
+  g.drawImage(weightsImage, 0, 0);
+  const pixels = g.getImageData(0, 0, sheet.width, sheet.height).data;
+  const tileW = sheet.width / 6, tileH = sheet.height / 2;
+  const home = new Float32Array(CORNERS * 2), start = new Uint32Array(CORNERS + 1), part = [], shut = [], open = [];
+  for (let i = 0; i < CORNERS; i++) {
+    const u = (i % (ACROSS + 1)) / ACROSS, v = Math.floor(i / (ACROSS + 1)) / DOWN;
+    home[i * 2] = u;
+    home[i * 2 + 1] = v;
+    const px = Math.min(tileW - 1, Math.floor(u * tileW)), py = Math.min(tileH - 1, Math.floor(v * tileH));
+    start[i] = part.length;
+    for (let p = 0; p < 18; p++) {
+      const at = (py * sheet.width + Math.floor(p / 3) * tileW + px) * 4 + p % 3;
+      const a = pixels[at], b = pixels[at + tileH * sheet.width * 4];
+      if (a > 1 || b > 1) { part.push(p); shut.push(a / 255); open.push(b / 255); }
+    }
+  }
+  start[CORNERS] = part.length;
+  const cells = new Uint16Array(ACROSS * DOWN * 6);
+  for (let y = 0, n = 0; y < DOWN; y++) {
+    for (let x = 0; x < ACROSS; x++, n += 6) {
+      const a = y * (ACROSS + 1) + x, c = a + ACROSS + 1;
+      cells.set([a, a + 1, c, c, a + 1, c + 1], n);
+    }
+  }
+  return { home, spot: home.slice(), start, cells, part: Uint8Array.from(part), shut: Float32Array.from(shut), open: Float32Array.from(open) };
+}
+
+// moves every corner by the springs of the parts that hold it
+function bend() {
+  const { home, spot, start, part, shut, open } = net, o = opened();
+  bodies.forEach((b, p) => { // a bent stem also dips a little, like a real one
+    pushes[p * 3] = b.x;
+    pushes[p * 3 + 1] = b.y + 1.2 * b.x * b.x;
+    pushes[p * 3 + 2] = b.seat ? b.a : 0;
+  });
+  for (let i = 0; i < CORNERS; i++) {
+    const u = home[i * 2], v = home[i * 2 + 1];
+    let dx = 0, dy = 0;
+    for (let n = start[i], end = start[i + 1]; n < end; n++) {
+      const p = part[n], w = shut[n] + (open[n] - shut[n]) * o;
+      dx += w * pushes[p * 3];
+      dy += w * pushes[p * 3 + 1];
+      if (w > .6 && pushes[p * 3 + 2]) { // the flower head also tilts about its seat
+        const s = Math.min(1, (w - .6) / .4), turn = s * s * (3 - 2 * s) * pushes[p * 3 + 2], seat = bodies[p].seat;
+        dx -= turn * (v * TALL - seat[1]);
+        dy += turn * (u - seat[0]);
+      }
+    }
+    // the outer rim stays put, so no gap opens at the edge of the picture
+    spot[i * 2] = u > 0 && u < 1 ? u + dx : u;
+    spot[i * 2 + 1] = v > 0 && v < 1 ? v + dy / TALL : v;
+  }
+}
+
+function texture() {
   const t = glx.createTexture();
   glx.bindTexture(glx.TEXTURE_2D, t);
-  for (const [name, value] of [[glx.TEXTURE_MIN_FILTER, filter], [glx.TEXTURE_MAG_FILTER, filter], [glx.TEXTURE_WRAP_S, glx.CLAMP_TO_EDGE], [glx.TEXTURE_WRAP_T, glx.CLAMP_TO_EDGE]]) {
+  for (const [name, value] of [[glx.TEXTURE_MIN_FILTER, glx.LINEAR], [glx.TEXTURE_MAG_FILTER, glx.LINEAR], [glx.TEXTURE_WRAP_S, glx.CLAMP_TO_EDGE], [glx.TEXTURE_WRAP_T, glx.CLAMP_TO_EDGE]]) {
     glx.texParameteri(glx.TEXTURE_2D, name, value);
   }
   return t;
@@ -918,6 +990,8 @@ function setup() {
     glx.compileShader(shader);
     glx.attachShader(program, shader);
   }
+  glx.bindAttribLocation(program, 0, 'home');
+  glx.bindAttribLocation(program, 1, 'spot');
   glx.linkProgram(program);
   if (!glx.getProgramParameter(program, glx.LINK_STATUS)) {
     console.error(glx.getProgramInfoLog(program));
@@ -926,21 +1000,29 @@ function setup() {
     return;
   }
   glx.useProgram(program);
-  glx.bindBuffer(glx.ARRAY_BUFFER, glx.createBuffer());
-  glx.bufferData(glx.ARRAY_BUFFER, new Float32Array([-1, -1, 1, -1, -1, 1, 1, 1]), glx.STATIC_DRAW);
-  glx.enableVertexAttribArray(0);
-  glx.vertexAttribPointer(0, 2, glx.FLOAT, false, 0, 0);
-  for (const name of ['now', 'before', 'weights', 'fade', 'opened', 'push', 'seat']) uni[name] = glx.getUniformLocation(program, name);
-  glx.pixelStorei(glx.UNPACK_COLORSPACE_CONVERSION_WEBGL, glx.NONE);
-  sheets = [texture(glx.LINEAR), texture(glx.LINEAR)];
-  glx.activeTexture(glx.TEXTURE2);
-  texture(glx.LINEAR);
-  glx.texImage2D(glx.TEXTURE_2D, 0, glx.RGB, glx.RGB, glx.UNSIGNED_BYTE, weightsImage);
-  glx.uniform1i(uni.weights, 2);
+  net = net || weave();
+  [net.home, net.spot].forEach((data, slot) => {
+    const buffer = glx.createBuffer();
+    glx.bindBuffer(glx.ARRAY_BUFFER, buffer);
+    glx.bufferData(glx.ARRAY_BUFFER, data, slot ? glx.DYNAMIC_DRAW : glx.STATIC_DRAW);
+    glx.enableVertexAttribArray(slot);
+    glx.vertexAttribPointer(slot, 2, glx.FLOAT, false, 0, 0);
+    if (slot) spots = buffer;
+  });
+  glx.bindBuffer(glx.ELEMENT_ARRAY_BUFFER, glx.createBuffer());
+  glx.bufferData(glx.ELEMENT_ARRAY_BUFFER, net.cells, glx.STATIC_DRAW);
+  for (const name of ['now', 'before', 'fade']) uni[name] = glx.getUniformLocation(program, name);
+  glx.uniform1i(uni.now, 0);
+  glx.uniform1i(uni.before, 1);
+  glx.viewport(0, 0, stage.width, stage.height);
+  sheets = [texture(), texture()];
   shown = null;
 }
 stage.addEventListener('webglcontextlost', e => { e.preventDefault(); glx = null; body.classList.remove('warped'); });
 stage.addEventListener('webglcontextrestored', () => { glx = null; });
+// get ready while the envelope is still on screen, so nothing stalls when the flowers open
+weightsImage.onload = () => setTimeout(() => { if (!glx && !broken) setup(); }, 0);
+weightsImage.src = 'weights.png?v=4';
 
 function draw(dt) {
   if (broken || !living() || !bodies.length || !weightsImage.complete || !weightsImage.naturalWidth) return;
@@ -950,22 +1032,25 @@ function draw(dt) {
   if (shown !== front) {
     if (shown) { sheets.reverse(); fade = 0; } else fade = 1;
     shown = front;
+    uploaded = -1;
   }
-  glx.viewport(0, 0, stage.width, stage.height);
   glx.activeTexture(glx.TEXTURE0);
   glx.bindTexture(glx.TEXTURE_2D, sheets[0]);
-  glx.texImage2D(glx.TEXTURE_2D, 0, glx.RGB, glx.RGB, glx.UNSIGNED_BYTE, front);
+  // (the time limit covers browsers that miss or never send the new-picture notice)
+  const now = performance.now();
+  if (!counted || uploaded !== front.frames || (!front.paused && now - uploadedAt > 50)) {
+    uploaded = front.frames;
+    uploadedAt = now;
+    glx.texImage2D(glx.TEXTURE_2D, 0, glx.RGB, glx.RGB, glx.UNSIGNED_BYTE, front);
+  }
   glx.activeTexture(glx.TEXTURE1);
   glx.bindTexture(glx.TEXTURE_2D, fade < 1 ? sheets[1] : sheets[0]);
   fade = Math.min(1, fade + dt / (front === bud ? .9 : .35));
-  glx.uniform1i(uni.now, 0);
-  glx.uniform1i(uni.before, 1);
+  bend();
+  glx.bindBuffer(glx.ARRAY_BUFFER, spots);
+  glx.bufferSubData(glx.ARRAY_BUFFER, 0, net.spot);
   glx.uniform1f(uni.fade, fade);
-  glx.uniform1f(uni.opened, opened());
-  // a bent stem also dips a little, like a real one
-  glx.uniform3fv(uni.push, bodies.flatMap(b => [b.x, b.y + 1.2 * b.x * b.x, b.seat ? b.a : 0]));
-  glx.uniform2fv(uni.seat, bodies.flatMap(b => b.seat || [0, 0]));
-  glx.drawArrays(glx.TRIANGLE_STRIP, 0, 4);
+  glx.drawElements(glx.TRIANGLES, net.cells.length, glx.UNSIGNED_SHORT, 0);
   body.classList.add('warped');
 }
 
@@ -1078,6 +1163,58 @@ const flies = [[.16, .28], [.86, .16], [.9, .8], [.08, 1.0], [.34, 1.45]]
 let bloomedAt = 0, haze = 1, lastFrame = 0;
 const mono = size => `${size}px monospace`;
 
+// glows and little shapes are painted once and then stamped: painting them anew every frame stutters
+function canvas(width, height) {
+  const c = document.createElement('canvas');
+  c.width = Math.ceil(width);
+  c.height = Math.ceil(height);
+  return c;
+}
+function blot(stops) {
+  const c = canvas(128, 128), g = c.getContext('2d'), fill = g.createRadialGradient(64, 64, 0, 64, 64, 64);
+  stops.forEach(([at, color]) => fill.addColorStop(at, color));
+  g.fillStyle = fill;
+  g.fillRect(0, 0, 128, 128);
+  return c;
+}
+const FIREFLY = blot([[0, 'rgba(255,246,196,.95)'], [.25, 'rgba(255,214,120,.45)'], [1, 'rgba(255,200,90,0)']]);
+const TOUCH = blot([[0, 'rgba(255,190,220,.55)'], [.55, 'rgba(228,82,140,.3)'], [1, 'rgba(228,82,140,0)']]);
+const SMOKE = new Map(smoke.map(s => [s.c, blot([[0, `rgba(${s.c},1)`], [1, `rgba(${s.c},0)`]])]));
+const shapes = new Map();
+function shape(c, color) {
+  let c2 = shapes.get(c + color);
+  if (!c2) {
+    c2 = canvas(64, 64);
+    const g = c2.getContext('2d');
+    g.font = mono(32);
+    g.textAlign = 'center';
+    g.textBaseline = 'middle';
+    g.shadowColor = '#e4528c';
+    g.shadowBlur = 10;
+    g.fillStyle = color;
+    g.fillText(c, 32, 32);
+    shapes.set(c + color, c2);
+  }
+  return c2;
+}
+// the sweet words that rise from a touched flower
+function label(text, size) {
+  const font = `700 ${size}px Caveat, "Segoe Print", cursive`, probe = canvas(1, 1).getContext('2d');
+  probe.font = font;
+  const width = probe.measureText(text).width + 36, height = size * 2;
+  const c = canvas(width * 2, height * 2), g = c.getContext('2d');
+  g.scale(2, 2);
+  g.font = font;
+  g.textAlign = 'center';
+  g.textBaseline = 'middle';
+  g.shadowColor = '#e4528c';
+  g.shadowBlur = 20;
+  g.fillStyle = '#ffffff';
+  g.fillText(text, width / 2, height / 2);
+  g.fillText(text, width / 2, height / 2);
+  return { image: c, width, height };
+}
+
 function fireflies(g, now, step) {
   const t = calm ? 0 : now / 1000, seen = clamp((now - bloomedAt) / 2500);
   for (const f of flies) {
@@ -1097,13 +1234,10 @@ function fireflies(g, now, step) {
     f.y += f.vy * step;
     const [x, y] = toScreen(f.x, f.y), radius = screen.w * .024;
     const glow = seen * (.55 + .45 * Math.sin(now / 1000 * 2.3 + f.p * 5));
-    const fill = g.createRadialGradient(x, y, 0, x, y, radius);
-    fill.addColorStop(0, `rgba(255,246,196,${.95 * glow})`);
-    fill.addColorStop(.25, `rgba(255,214,120,${.45 * glow})`);
-    fill.addColorStop(1, 'rgba(255,200,90,0)');
-    g.fillStyle = fill;
-    g.fillRect(x - radius, y - radius, radius * 2, radius * 2);
+    g.globalAlpha = Math.max(0, glow);
+    g.drawImage(FIREFLY, x - radius, y - radius, radius * 2, radius * 2);
   }
+  g.globalAlpha = 1;
 }
 
 function drawFx(now) {
@@ -1121,12 +1255,10 @@ function drawFx(now) {
     const overPicture = x > left && x < left + w;
     const alpha = .12 * haze + (wide && !overPicture ? .06 * (1 - haze) : 0);
     if (alpha < .005) continue;
-    const fill = g.createRadialGradient(x, y, 0, x, y, radius);
-    fill.addColorStop(0, `rgba(${s.c},${alpha})`);
-    fill.addColorStop(1, `rgba(${s.c},0)`);
-    g.fillStyle = fill;
-    g.fillRect(x - radius, y - radius, radius * 2, radius * 2);
+    g.globalAlpha = alpha;
+    g.drawImage(SMOKE.get(s.c), x - radius, y - radius, radius * 2, radius * 2);
   }
+  g.globalAlpha = 1;
 
   g.textAlign = 'center';
   g.textBaseline = 'middle';
@@ -1146,16 +1278,10 @@ function drawFx(now) {
   rings = rings.filter(ring => now - ring.born < 900);
   for (const ring of rings) {
     const age = (now - ring.born) / 900, radius = w * (.08 + .28 * age);
-    const fill = g.createRadialGradient(ring.x, ring.y, 0, ring.x, ring.y, radius);
-    fill.addColorStop(0, `rgba(255,190,220,${.55 * (1 - age)})`);
-    fill.addColorStop(.55, `rgba(228,82,140,${.3 * (1 - age)})`);
-    fill.addColorStop(1, 'rgba(228,82,140,0)');
-    g.fillStyle = fill;
-    g.fillRect(ring.x - radius, ring.y - radius, radius * 2, radius * 2);
+    g.globalAlpha = 1 - age;
+    g.drawImage(TOUCH, ring.x - radius, ring.y - radius, radius * 2, radius * 2);
   }
 
-  g.shadowColor = '#e4528c';
-  g.shadowBlur = 8;
   bursts = bursts.filter(b => now - b.born < b.life);
   for (const b of bursts) {
     b.x += b.vx * step;
@@ -1163,23 +1289,17 @@ function drawFx(now) {
     b.vx *= .97;
     b.vy = b.vy * .97 + .28 * w * step;
     g.globalAlpha = 1 - (now - b.born) / b.life;
-    g.fillStyle = b.color;
-    g.font = mono(b.size);
-    g.fillText(b.c, b.x, b.y);
+    g.drawImage(shape(b.c, b.color), b.x - b.size, b.y - b.size, b.size * 2, b.size * 2);
   }
 
   notes = notes.filter(note => now - note.born < 2200);
-  g.font = `700 ${clamp(w * .075, 22, 40)}px Caveat, "Segoe Print", cursive`;
   for (const note of notes) {
-    const age = (now - note.born) / 2200, half = g.measureText(note.text).width / 2 + 8;
+    const words = note.words ||= label(note.text, clamp(w * .075, 22, 40));
+    const age = (now - note.born) / 2200, half = words.width / 2;
     g.globalAlpha = clamp(Math.min(age * 8, (1 - age) * 2.5));
-    g.fillStyle = '#ffffff';
-    g.shadowBlur = 14;
-    const x = clamp(note.x, half, W - half), y = note.y - 30 - age * 60;
-    g.fillText(note.text, x, y);
-    g.fillText(note.text, x, y);
+    const x = clamp(note.x, half, Math.max(half, W - half)), y = note.y - 30 - age * 60;
+    g.drawImage(words.image, x - half, y - words.height / 2, words.width, words.height);
   }
-  g.shadowBlur = 0;
   g.globalAlpha = 1;
 }
 
