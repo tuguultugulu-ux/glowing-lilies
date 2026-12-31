@@ -19,6 +19,7 @@
     --w: 100vw; --h: 100vh; --top: 0px;
     --night: #040203; --paper: #fffaf3; --ink: #18121a; --ribbon: #e4528c; --blush: #ffd9e7; --leaf: #b9dc9c;
     --dock: max(1.6vh, env(safe-area-inset-bottom));
+    --strip: 0px; /* height the song's player takes at the bottom of an upright screen */
   }
   html, body { margin: 0; height: 100%; overflow: hidden; background: var(--night); }
   body {
@@ -49,8 +50,8 @@
   #fx { position: fixed; inset: 0; width: 100%; height: 100%; pointer-events: none; }
 
   .screen {
-    position: fixed; inset: 0; display: flex; flex-direction: column; align-items: center; box-sizing: border-box;
-    opacity: 0; visibility: hidden; transition: opacity .7s, visibility .7s;
+    position: fixed; inset: 0; bottom: var(--strip); display: flex; flex-direction: column; align-items: center; box-sizing: border-box;
+    opacity: 0; visibility: hidden; transition: opacity .7s, visibility .7s, bottom .6s;
   }
   .screen.show { opacity: 1; visibility: visible; }
   .screen > :first-child { margin-top: auto; }
@@ -74,7 +75,7 @@
   /* ---------- envelope ---------- */
   #intro { cursor: pointer; gap: 3.5vh; }
   #envelope {
-    width: min(92vw, 74vh, 560px); height: auto; overflow: visible; animation: float 5s ease-in-out infinite;
+    width: min(92vw, 74vh, 560px, calc((100vh - var(--strip)) * .74)); height: auto; overflow: visible; animation: float 5s ease-in-out infinite;
     filter: drop-shadow(0 18px 26px rgba(0,0,0,.65)) drop-shadow(0 0 30px rgba(228,82,140,.3));
   }
   #envelope .flap, #envelope .sheet, #envelope .band, #envelope .bow { transform-origin: 200px 100px; }
@@ -93,7 +94,7 @@
   #hint { max-width: 88vw; text-align: center; font-size: clamp(19px, min(6.4vw, 3.4vh), 30px); }
 
   /* ---------- letter paper ---------- */
-  #letter { gap: 1.5em; overflow: auto; touch-action: pan-y; padding: 2.6em 0 1.2em; font-size: clamp(16px, min(6.6vw, 3.1vh), 30px); }
+  #letter { gap: 1.5em; overflow: auto; touch-action: pan-y; padding: 2.6em 0 1.2em; font-size: clamp(16px, min(6.6vw, 3.1vh, calc((100vh - var(--strip)) * .034)), 30px); }
   .paper {
     position: relative; flex-shrink: 0; box-sizing: border-box; color: var(--ink); text-align: center;
     transform: rotate(-.6deg);
@@ -119,6 +120,9 @@
   .c.on { opacity: 1; animation: ink .45s ease-out; }
   #bloom { font-size: max(20px, .95em); transition: opacity .6s, visibility .6s; }
   @media (max-height: 460px) { #letter { font-size: 3.6vh; } }
+  /* with the song's player below, the letter is set a little tighter so that it and its button still fit */
+  body.music:not(.wide) #letter { font-size: clamp(14px, min(6.6vw, calc(var(--room) * .032)), 30px); gap: .6em; padding: 2em 0 .3em; }
+  body.music:not(.wide) #paper { padding: 3.2em 1em 1em; }
 
   /* ---------- the reply letter ---------- */
   #compose {
@@ -156,7 +160,7 @@
   body.wide #caption { left: 0; width: calc(50vw - var(--w) / 2); top: 42%; background: none; font-size: clamp(24px, 3.6vw, 54px); }
 
   #tip {
-    position: fixed; left: calc(50% - var(--w) / 2); width: var(--w); bottom: calc(var(--dock) + 56px); text-align: center;
+    position: fixed; left: calc(50% - var(--w) / 2); width: var(--w); bottom: calc(var(--dock) + var(--strip) + 56px); text-align: center;
     font-size: clamp(17px, calc(var(--w) * .05), 23px); opacity: 0; transition: opacity 1.2s; pointer-events: none;
     text-shadow: 0 0 .3em #000, 0 0 .7em #000;
   }
@@ -165,7 +169,7 @@
   body.hinted #tip, body.touched #tip { opacity: 0; }
 
   #dock {
-    position: fixed; left: calc(50% - var(--w) / 2); width: var(--w); bottom: var(--dock);
+    position: fixed; left: calc(50% - var(--w) / 2); width: var(--w); bottom: calc(var(--dock) + var(--strip));
     display: flex; justify-content: center; align-items: center; gap: .3em;
     font-size: clamp(17px, calc(var(--w) * .055), 23px); opacity: 0; visibility: hidden; transition: opacity 1s, visibility 1s;
   }
@@ -190,6 +194,30 @@
   body.wide #credit { top: auto; bottom: 10px; }
   body.writing #caption, body.writing #tip, body.writing #dock, body.writing #pointer, body.writing #credit { visibility: hidden; }
   #loading { position: fixed; top: 50%; width: 100%; text-align: center; font-size: 22px; pointer-events: none; }
+
+  /* ---------- the song: a bar with its name at the bottom; its arrow slides YouTube's player up ---------- */
+  #music {
+    --handle: calc(36px + env(safe-area-inset-bottom));
+    position: fixed; z-index: 4; left: 0; right: 0; bottom: 0; visibility: hidden;
+    background: var(--night); transform: translateY(calc(100% - var(--handle))); transition: transform .35s ease;
+  }
+  body.music #music { visibility: visible; }
+  body.open #music { transform: none; }
+  #song {
+    display: flex; justify-content: center; align-items: center; gap: .4em; width: 100%; height: var(--handle); box-sizing: border-box;
+    padding: 0 8px env(safe-area-inset-bottom); border: 0; background: none; white-space: nowrap; font-size: clamp(17px, 5vw, 21px);
+  }
+  body.open #song { height: 36px; padding-bottom: 0; }
+  #song b { color: #fff; }
+  #song svg { width: 1.2em; height: 1.2em; transition: transform .35s; }
+  body.open #song svg { transform: rotate(180deg); }
+  #song-hint { color: var(--leaf); }
+  #song.hinting .artist { display: none; }
+  #drawer { display: flex; justify-content: center; padding: 4px 8px max(8px, env(safe-area-inset-bottom)); }
+  #player-box { width: clamp(200px, 86vw, 356px); height: 200px; background: #000; box-shadow: 0 0 18px rgba(228,82,140,.35); }
+  #player { display: block; width: 100%; height: 100%; border: 0; }
+  body.wide #music { left: auto; right: 14px; width: clamp(216px, calc(50vw - var(--w) / 2 - 28px), 376px); background: none; }
+  body.wide #player-box { width: 100%; }
 
   @keyframes float { 50% { transform: translateY(-1.1vh) rotate(.4deg); } }
   @keyframes ink { from { opacity: 0; transform: translateY(-.12em); } }
@@ -272,6 +300,14 @@
   <p id="status" role="status"></p>
 </div>
 
+<div id="music">
+  <button id="song" aria-expanded="false" aria-controls="drawer">
+    <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 15l6-6 6 6" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/></svg>
+    <b>♫ Sure Thing</b><span class="artist">Miguel</span><span id="song-hint"></span>
+  </button>
+  <div id="drawer"><div id="player-box"><div id="player"></div></div></div>
+</div>
+
 <button id="sound" class="quiet" aria-pressed="true">♪ дуу</button>
 <p id="credit">сараана цэцгийн зураг: diamondart.dev</p>
 <div id="loading"></div>
@@ -322,21 +358,26 @@ let bodies = [];
 
 /* ---------- fit any screen ---------- */
 function resize() {
-  const W = window.innerWidth, H = window.innerHeight;
+  const W = window.innerWidth, full = window.innerHeight;
+  const wide = W / full >= 1.2;
+  body.classList.toggle('wide', wide);
+  // the song's bar takes a strip at the bottom of an upright screen, a taller one while the video is out
+  const strip = wide || !body.classList.contains('music') ? 0 : $(body.classList.contains('open') ? 'music' : 'song').offsetHeight;
+  const H = full - strip;
   const w = Math.min(W, H * 9 / 16), h = w * 16 / 9;
-  const wide = W / H >= 1.2;
   const top = H - h; // on tall phones the stems still grow from the bottom edge
-  screen = { W, H, w, h, top, wide };
+  screen = { W, H: full, floor: H, w, h, top, wide };
   const style = document.documentElement.style;
+  style.setProperty('--strip', strip + 'px');
+  style.setProperty('--room', H + 'px');
   style.setProperty('--w', w + 'px');
   style.setProperty('--h', h + 'px');
   style.setProperty('--top', top + 'px');
-  body.classList.toggle('wide', wide);
   body.classList.toggle('tall', !wide && top >= 100);
   body.classList.toggle('fade-top', !wide && top > 4);
   const dpr = Math.min(window.devicePixelRatio || 1, 1.5);
   fx.width = W * dpr;
-  fx.height = H * dpr;
+  fx.height = full * dpr;
   fx.getContext('2d').setTransform(dpr, 0, 0, dpr, 0, 0);
   placePointer();
 }
@@ -427,8 +468,53 @@ $('sound').addEventListener('click', () => {
   soundOn = !soundOn;
   remember('sound', soundOn ? 'on' : 'off');
   $('sound').setAttribute('aria-pressed', soundOn);
-  if (soundOn) { unlockAudio(); arpeggio([2, 4], .1); } else audio?.suspend();
+  if (soundOn) { unlockAudio(); arpeggio([2, 4], .1); if (songWanted) playSong(); } else { audio?.suspend(); if (songReady) song.pauseVideo(); }
 });
+
+/* ---------- her song, played by YouTube's own player from Miguel's official channel ----------
+   The video stays tucked below the screen until the arrow is pressed. */
+const SONG = 'q4GJVOMjCC4';
+let song = null, songReady = false, songWanted = false, songCheck = 0;
+// quieter while the letter is being written, so the pen can still be heard
+const songLevel = () => song.setVolume(phase === 'opening' || phase === 'typing' ? 40 : 65);
+function playSong() {
+  songWanted = true;
+  if (!songReady) return;
+  if (!body.classList.contains('music')) { body.classList.add('music'); resize(); }
+  if (!soundOn) return;
+  songLevel();
+  song.playVideo();
+  clearTimeout(songCheck);
+  // some phones only start sound from a tap on the player itself, so point her to the arrow
+  songCheck = setTimeout(() => {
+    const state = song.getPlayerState();
+    if (state !== 1 && state !== 3) hint('энд дарж дууг асаагаарай');
+  }, 3500);
+}
+function hint(words) {
+  $('song-hint').textContent = words;
+  $('song').classList.toggle('hinting', !!words);
+}
+$('song').addEventListener('click', () => {
+  const open = body.classList.toggle('open');
+  $('song').setAttribute('aria-expanded', open);
+  resize();
+  if (songReady && soundOn && song.getPlayerState() !== 1) song.playVideo();
+});
+window.onYouTubeIframeAPIReady = () => {
+  song = new YT.Player('player', {
+    host: 'https://www.youtube-nocookie.com', videoId: SONG, width: '100%', height: '100%',
+    playerVars: { playsinline: 1, loop: 1, playlist: SONG, rel: 0 },
+    events: {
+      onReady: () => { songReady = true; if (songWanted) playSong(); },
+      onStateChange: event => { if (event.data === 1) hint(''); },
+      onError: () => hint('Дуу нээгдсэнгүй'),
+    },
+  });
+};
+const youtube = document.createElement('script');
+youtube.src = 'https://www.youtube.com/iframe_api';
+document.head.append(youtube);
 
 /* ---------- videos: download fully first, so they never freeze halfway ---------- */
 let progress = 0;
@@ -511,7 +597,7 @@ function typeNext(i) {
   if (i >= chars.length) return finishTyping();
   chars[i].classList.add('on');
   if (chars[i].textContent.trim()) scratch(!i || !chars[i - 1].textContent.trim());
-  if (received) chars[i].scrollIntoView({ block: 'nearest' });
+  if (received || $('letter').scrollHeight > $('letter').clientHeight) chars[i].scrollIntoView({ block: 'nearest' });
   const pause = /[,.!?]/.test(chars[i].textContent) ? 260 : received ? 34 : 48;
   typeTimer = setTimeout(typeNext, pause, i + 1);
 }
@@ -519,6 +605,7 @@ function finishTyping() {
   clearTimeout(typeTimer);
   chars.forEach(c => c.classList.add('on'));
   phase = 'ready';
+  if (songReady) songLevel();
   $('bloom').classList.remove('hidden');
 }
 
@@ -527,6 +614,7 @@ function openEnvelope() {
   phase = 'opening';
   envelope.classList.add('open');
   unlockAudio();
+  if (!received) playSong();
   arpeggio([0, 2, 4, 5], .16);
   setTimeout(() => {
     $('intro').classList.remove('show');
@@ -548,7 +636,7 @@ $('bloom').addEventListener('click', async event => {
   $('bloom').classList.add('hidden');
   paper.classList.add('dissolve');
   arpeggio([5, 4, 3, 2, 1, 0], .12);
-  const rootX = (screen.W - screen.w) / 2 + screen.w * 0.6, rootY = screen.H - 4;
+  const rootX = (screen.W - screen.w) / 2 + screen.w * 0.6, rootY = screen.floor - 4;
   const light = { color: '#ff9ecb', textShadow: '0 0 8px #e4528c' };
   flights = chars.map(c => {
     const box = c.getBoundingClientRect();
@@ -1138,7 +1226,7 @@ function move(e) {
   }
   finger.x = x; finger.y = y; finger.at = now;
   finger.mouse = e.pointerType === 'mouse';
-  finger.on = living() && !e.target.closest('button') && (finger.mouse || finger.down);
+  finger.on = living() && !e.target.closest('button, #music') && (finger.mouse || finger.down);
 }
 function lift(e) {
   finger.down = false;
@@ -1150,7 +1238,7 @@ document.addEventListener('pointerdown', e => {
   finger.at = 0;
   move(e);
   pressed = { x: e.clientX, y: e.clientY, found: null };
-  if (!living() || e.target.closest('button')) return;
+  if (!living() || e.target.closest('button, #music')) return;
   const found = nearest(finger.x, finger.y);
   pressed.found = found;
   if (!found) return;
@@ -1163,7 +1251,7 @@ document.addEventListener('pointerup', e => {
   const press = pressed, moved = press ? Math.hypot(e.clientX - press.x, e.clientY - press.y) : 99;
   pressed = null;
   lift(e);
-  if (living() && moved < 14 && !e.target.closest('button')) tap(e.clientX, e.clientY, press && press.found);
+  if (living() && moved < 14 && !e.target.closest('button, #music')) tap(e.clientX, e.clientY, press && press.found);
 });
 document.addEventListener('pointercancel', () => { pressed = null; lift(); });
 document.documentElement.addEventListener('pointerleave', () => { finger.on = false; });
