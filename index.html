@@ -18,31 +18,69 @@
     object-fit: contain; cursor: pointer; -webkit-tap-highlight-color: transparent;
   }
   #alive { opacity: 0; }
+  #loading {
+    position: fixed; top: 50%; width: 100%; text-align: center;
+    font: 14px monospace; color: #c4568c; pointer-events: none;
+  }
 </style>
 </head>
 <body>
-<video id="grow" src="grow.mp4" muted autoplay playsinline preload="auto"
+<video id="grow" muted playsinline preload="auto"
        aria-label="Pink lilies made of glowing letters growing up and blooming"></video>
-<video id="alive" src="alive.mp4" muted loop playsinline preload="auto" aria-hidden="true"></video>
+<video id="alive" muted loop playsinline preload="auto" aria-hidden="true"></video>
+<div id="loading"></div>
 <script>
   const grow = document.getElementById('grow');
   const alive = document.getElementById('alive');
+  const loading = document.getElementById('loading');
   grow.muted = alive.muted = true;
 
-  // If the phone blocks autoplay, show the finished picture until the first tap.
-  grow.play().catch(() => { grow.poster = 'final.jpg'; });
+  // Download a whole video before playing it, so slow connections never freeze mid-growth.
+  async function download(url, onProgress) {
+    try {
+      const response = await fetch(url);
+      if (!response.ok) throw new Error(response.status);
+      const total = Number(response.headers.get('content-length'));
+      const reader = response.body.getReader();
+      const chunks = [];
+      let loaded = 0;
+      for (;;) {
+        const { done, value } = await reader.read();
+        if (done) break;
+        chunks.push(value);
+        loaded += value.length;
+        if (onProgress && total) onProgress(Math.min(1, loaded / total));
+      }
+      return URL.createObjectURL(new Blob(chunks, { type: 'video/mp4' }));
+    } catch {
+      return url; // let the video element stream it instead
+    }
+  }
+
+  const shimmer = () => alive.play().catch(() => {});
+
+  async function start() {
+    grow.src = await download('grow.mp4?v=2', p => { loading.textContent = Math.round(p * 100) + '%'; });
+    loading.remove();
+    // If the phone blocks autoplay, show the finished picture until the first tap.
+    grow.play().catch(() => { grow.poster = 'final.jpg'; });
+    alive.src = await download('alive.mp4?v=2');
+    if (grow.ended) shimmer();
+  }
+  start();
 
   // Once grown, keep the flowers shimmering.
-  grow.addEventListener('ended', () => alive.play().catch(() => {}));
+  grow.addEventListener('ended', () => { if (alive.src) shimmer(); });
   alive.addEventListener('playing', () => {
     requestAnimationFrame(() => { alive.style.opacity = 1; });
   });
 
   // Tap anywhere to watch it grow again.
   document.addEventListener('click', () => {
+    if (!grow.src) return;
     alive.pause();
     alive.style.opacity = 0;
-    alive.currentTime = 0;
+    if (alive.src) alive.currentTime = 0;
     grow.currentTime = 0;
     grow.play().catch(() => {});
   });
