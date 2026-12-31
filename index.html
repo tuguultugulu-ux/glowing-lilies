@@ -1,0 +1,51 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#040203">
+<title>Glowing lilies</title>
+<meta property="og:title" content="Glowing lilies">
+<meta property="og:type" content="website">
+<meta property="og:url" content="https://tuguultugulu-ux.github.io/glowing-lilies/">
+<meta property="og:image" content="https://tuguultugulu-ux.github.io/glowing-lilies/final.jpg">
+<meta name="twitter:card" content="summary_large_image">
+<link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><text y='.9em' font-size='90'>🌸</text></svg>">
+<style>
+  html, body { margin: 0; height: 100%; overflow: hidden; background: #040203; }
+  video {
+    position: fixed; inset: 0; width: 100%; height: 100%;
+    object-fit: contain; cursor: pointer; -webkit-tap-highlight-color: transparent;
+  }
+  #alive { opacity: 0; }
+</style>
+</head>
+<body>
+<video id="grow" src="grow.mp4" muted autoplay playsinline preload="auto"
+       aria-label="Pink lilies made of glowing letters growing up and blooming"></video>
+<video id="alive" src="alive.mp4" muted loop playsinline preload="auto" aria-hidden="true"></video>
+<script>
+  const grow = document.getElementById('grow');
+  const alive = document.getElementById('alive');
+  grow.muted = alive.muted = true;
+
+  // If the phone blocks autoplay, show the finished picture until the first tap.
+  grow.play().catch(() => { grow.poster = 'final.jpg'; });
+
+  // Once grown, keep the flowers shimmering.
+  grow.addEventListener('ended', () => alive.play().catch(() => {}));
+  alive.addEventListener('playing', () => {
+    requestAnimationFrame(() => { alive.style.opacity = 1; });
+  });
+
+  // Tap anywhere to watch it grow again.
+  document.addEventListener('click', () => {
+    alive.pause();
+    alive.style.opacity = 0;
+    alive.currentTime = 0;
+    grow.currentTime = 0;
+    grow.play().catch(() => {});
+  });
+</script>
+</body>
+</html>
