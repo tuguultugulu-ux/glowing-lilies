@@ -6,22 +6,29 @@
 <meta name="theme-color" content="#040203">
 <title>Хүслэнд ✿</title>
 <meta property="og:title" content="Хүслэнд ✿">
-<meta property="og:description" content="Захиа, бас сараана цэцэг.">
+<meta property="og:description" content="Захиа, бас цэцэг.">
 <meta property="og:type" content="website">
 <meta property="og:url" content="https://tuguultugulu-ux.github.io/glowing-lilies/">
 <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><text y='.9em' font-size='90'>🌸</text></svg>">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <!-- loaded without blocking, so a slow font server never delays the page -->
-<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Caveat:wght@600;700&family=JetBrains+Mono:wght@400;700&display=swap" media="print" onload="this.media='all'">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Caveat:wght@600;700&display=swap" media="print" onload="this.media='all'">
 <style>
-  /* --w and --h (size of the lily picture) and --top are set by the script for each screen. */
-  :root { --w: 100vw; --h: 100vh; --top: 0px; --pale: #ffe4f2; --glow: #ff69aa; --ink: #161216; }
-  html, body { margin: 0; height: 100%; overflow: hidden; background: #040203; }
+  /* --w and --h (size of the flower picture) and --top are set by the script for each screen. */
+  :root {
+    --w: 100vw; --h: 100vh; --top: 0px;
+    --night: #040203; --paper: #fffaf3; --ink: #18121a; --ribbon: #e4528c; --blush: #ffd9e7; --leaf: #b9dc9c;
+    --dock: max(1.6vh, env(safe-area-inset-bottom));
+  }
+  html, body { margin: 0; height: 100%; overflow: hidden; background: var(--night); }
   body {
-    font-family: "JetBrains Mono", Consolas, Menlo, monospace; color: var(--pale); touch-action: none;
+    font-family: Caveat, "Segoe Print", "Bradley Hand", cursive; font-weight: 600; color: var(--blush); touch-action: none;
     user-select: none; -webkit-user-select: none; -webkit-tap-highlight-color: transparent;
   }
-  button { font: inherit; color: inherit; cursor: pointer; }
+  button, input, textarea { font: inherit; color: inherit; }
+  button { cursor: pointer; }
+  :focus:not(:focus-visible) { outline: none; } /* no ring after a tap, a ring for keyboards */
+  :focus-visible { outline: 2px solid var(--blush); outline-offset: 3px; }
 
   video {
     position: fixed; top: var(--top); left: calc(50% - var(--w) / 2); width: var(--w); height: var(--h);
@@ -30,30 +37,43 @@
   video.show { opacity: 1; }
   #alive, #alive2 { transition: none; }
   #bud { transition: opacity .35s; }
-  /* soften the picture's edges so it melts into the screen around it */
-  body.fade-top video { -webkit-mask-image: linear-gradient(transparent, #000 10%); mask-image: linear-gradient(transparent, #000 10%); }
-  body.wide video { -webkit-mask-image: linear-gradient(90deg, transparent, #000 10%, #000 90%, transparent); mask-image: linear-gradient(90deg, transparent, #000 10%, #000 90%, transparent); }
-  /* the bending picture drawn over the videos once the lilies can be touched */
+  /* the bending picture drawn over the videos once the flowers can be touched */
   #stage { position: fixed; top: var(--top); left: calc(50% - var(--w) / 2); width: var(--w); height: var(--h); pointer-events: none; display: none; }
   body.warped #stage { display: block; }
   body.warped video.show { opacity: .01; transition: none; }
-  body.fade-top #stage { -webkit-mask-image: linear-gradient(transparent, #000 10%); mask-image: linear-gradient(transparent, #000 10%); }
-  body.wide #stage { -webkit-mask-image: linear-gradient(90deg, transparent, #000 10%, #000 90%, transparent); mask-image: linear-gradient(90deg, transparent, #000 10%, #000 90%, transparent); }
+  /* soften the picture's edges so it melts into the screen around it */
+  body.fade-top video, body.fade-top #stage { -webkit-mask-image: linear-gradient(transparent, #000 9%); mask-image: linear-gradient(transparent, #000 9%); }
+  body.wide video, body.wide #stage { -webkit-mask-image: linear-gradient(90deg, transparent, #000 10%, #000 90%, transparent); mask-image: linear-gradient(90deg, transparent, #000 10%, #000 90%, transparent); }
   #fx { position: fixed; inset: 0; width: 100%; height: 100%; pointer-events: none; mix-blend-mode: screen; }
 
   .screen {
-    position: fixed; inset: 0; display: flex; flex-direction: column; align-items: center;
+    position: fixed; inset: 0; display: flex; flex-direction: column; align-items: center; box-sizing: border-box;
     opacity: 0; visibility: hidden; transition: opacity .7s, visibility .7s;
   }
   .screen.show { opacity: 1; visibility: visible; }
   .screen > :first-child { margin-top: auto; }
   .screen > :last-child { margin-bottom: auto; }
 
+  /* ---------- the one ornament: a satin ribbon ---------- */
+  .ribbon {
+    position: relative; z-index: 0; flex-shrink: 0; border: 0; background: none; color: #fff; font-weight: 700; line-height: 1;
+    padding: .6em 1.75em .7em; text-shadow: 0 1px 2px rgba(90, 0, 45, .6);
+    filter: drop-shadow(0 6px 9px rgba(0,0,0,.5)) drop-shadow(0 0 14px rgba(228,82,140,.4));
+  }
+  .ribbon::before {
+    content: ""; position: absolute; inset: 0; z-index: -1;
+    background: linear-gradient(178deg, #f27eae 0%, var(--ribbon) 30%, #bd2c68 74%, #e4639a 100%);
+    clip-path: polygon(0 0, 100% 0, calc(100% - .75em) 50%, 100% 100%, 0 100%, .75em 50%);
+  }
+  .quiet { background: none; border: 0; min-height: 44px; padding: .2em .55em; text-shadow: 0 0 .3em #000, 0 0 .6em #000; }
+  button:active { transform: scale(.96); }
+  .hidden { opacity: 0 !important; visibility: hidden; }
+
   /* ---------- envelope ---------- */
-  #intro { cursor: pointer; gap: 3vh; }
+  #intro { cursor: pointer; gap: 3.5vh; }
   #envelope {
-    width: min(90vw, 68vh, 520px); height: auto; overflow: visible; animation: float 4s ease-in-out infinite;
-    filter: drop-shadow(0 18px 26px rgba(0,0,0,.65)) drop-shadow(0 0 28px rgba(255,130,185,.32));
+    width: min(92vw, 74vh, 560px); height: auto; overflow: visible; animation: float 5s ease-in-out infinite;
+    filter: drop-shadow(0 18px 26px rgba(0,0,0,.65)) drop-shadow(0 0 30px rgba(228,82,140,.3));
   }
   #envelope .flap, #envelope .sheet, #envelope .band, #envelope .bow { transform-origin: 200px 100px; }
   #envelope .bow { transform-origin: 200px 185px; transition: transform .6s ease-in, opacity .6s ease-in; }
@@ -67,104 +87,118 @@
   #envelope.open .flap.closed { transform: scaleY(0); }
   #envelope.open .flap.opened { transform: scaleY(1); }
   #envelope.open .sheet { transform: translateY(-98px); }
-  #envelope text { font: 700 32px Caveat, "Segoe Print", cursive; fill: var(--ink); }
-  .hint { font-size: clamp(13px, min(4vw, 2.4vh), 20px); color: #d3a6bf; animation: pulse 1.8s ease-in-out infinite; }
+  #envelope text { font: 700 40px Caveat, "Segoe Print", cursive; fill: var(--ink); }
+  #hint { max-width: 88vw; text-align: center; font-size: clamp(19px, min(6.4vw, 3.4vh), 30px); }
 
-  /* ---------- letter ---------- */
-  #letter { gap: 1.7em; overflow: auto; touch-action: pan-y; font-size: clamp(15px, min(6.6vw, 3.15vh), 30px); }
-  #paper {
-    position: relative; flex-shrink: 0; box-sizing: border-box; width: min(90vw, 15.5em); padding: 4em 1em 2em;
-    text-align: center; line-height: 1.3; color: var(--ink);
-    font-family: Caveat, "Segoe Print", cursive; font-weight: 600; transform: rotate(-.8deg);
+  /* ---------- letter paper ---------- */
+  #letter { gap: 1.5em; overflow: auto; touch-action: pan-y; padding: 2.6em 0 1.2em; font-size: clamp(16px, min(6.6vw, 3.1vh), 30px); }
+  .paper {
+    position: relative; flex-shrink: 0; box-sizing: border-box; color: var(--ink); text-align: center;
+    transform: rotate(-.6deg);
   }
-  .screen > #paper:first-child { margin-top: auto; }
-  .page, .bowtie, .seal { transition: opacity .6s; }
+  #paper { width: min(90vw, 15.5em); padding: 3.9em 1em 1.6em; line-height: 1.3; }
+  .page, .bowtie { transition: opacity .6s; }
   .page {
     position: absolute; inset: 0; z-index: -1; border-radius: 3px;
     background:
       linear-gradient(transparent 33%, rgba(90,60,40,.07) 33.5%, transparent 34.3%),
       linear-gradient(transparent 66%, rgba(90,60,40,.07) 66.5%, transparent 67.3%),
       url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='180' height='180'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.8' numOctaves='3'/%3E%3CfeColorMatrix values='0 0 0 0 .5 0 0 0 0 .4 0 0 0 0 .3 0 0 0 .11 0'/%3E%3C/filter%3E%3Crect width='180' height='180' filter='url(%23n)'/%3E%3C/svg%3E"),
-      linear-gradient(160deg, #fffefb, #f8f1e7);
-    box-shadow: 0 1px 2px rgba(0,0,0,.45), 0 22px 45px rgba(0,0,0,.65), 0 0 44px rgba(255,130,185,.25);
+      linear-gradient(160deg, var(--paper), #f7efe4);
+    box-shadow: 0 1px 2px rgba(0,0,0,.45), 0 22px 45px rgba(0,0,0,.65), 0 0 44px rgba(228,82,140,.22);
   }
-  .page::after { content: ""; position: absolute; inset: .55em; border: 1.5px solid rgba(226,88,148,.45); border-radius: 2px; }
   .bowtie { position: absolute; top: -1.7em; left: 50%; width: 6.6em; height: auto; transform: translateX(-50%); filter: drop-shadow(0 .25em .25em rgba(0,0,0,.35)); pointer-events: none; }
-  .seal {
-    position: absolute; right: .9em; bottom: -.9em; width: 2.2em; height: 2.2em; border-radius: 50%;
-    display: grid; place-items: center; color: #ffd9e8; font: 1em/1 serif; transform: rotate(8deg);
-    background: radial-gradient(circle at 35% 30%, #f06ba6, #b52f6b 60%, #8c1f50);
-    box-shadow: 0 3px 8px rgba(0,0,0,.45), inset 0 0 0 .22em rgba(120,20,70,.55);
-  }
-  #paper.dissolve .page, #paper.dissolve .bowtie, #paper.dissolve .seal { opacity: 0; }
+  #paper.dissolve .page, #paper.dissolve .bowtie { opacity: 0; }
   .line { white-space: pre; height: 1.3em; }
   .line.gap { height: .55em; }
+  .line.wrap { white-space: normal; height: auto; }
+  .w { display: inline-block; white-space: nowrap; }
   .c { display: inline-block; white-space: pre; opacity: 0; }
   .c.on { opacity: 1; animation: ink .45s ease-out; }
-  .pill {
-    font-family: "JetBrains Mono", monospace; font-size: max(13px, .62em); color: #fff; font-weight: 700;
-    background: linear-gradient(135deg, #f57fb4, #d33f80 55%, #f06ba6); border: 1px solid rgba(255,220,235,.8); border-radius: 2em;
-    padding: .8em 1.5em; box-shadow: 0 6px 16px rgba(0,0,0,.45), 0 0 1.6em rgba(255,105,170,.55);
-    transition: opacity .6s, visibility .6s; animation: pulse 2.2s ease-in-out infinite;
-  }
-  .hidden { opacity: 0 !important; visibility: hidden; animation: none !important; }
-  @media (max-height: 460px) { #letter { font-size: 3.4vh; } }
+  #bloom { font-size: max(20px, .95em); transition: opacity .6s, visibility .6s; }
+  @media (max-height: 460px) { #letter { font-size: 3.6vh; } }
 
-  /* ---------- messages over the lilies ---------- */
-  /* phone: messages sit over the lower part of the picture */
+  /* ---------- the reply letter ---------- */
+  #compose {
+    z-index: 3; gap: .9rem; overflow: auto; touch-action: pan-y; padding: 3.4rem 0 1.2rem;
+    background: rgba(4, 2, 3, .82); font-size: clamp(18px, 5.4vw, 22px);
+  }
+  #sheet { width: min(92vw, 25rem); padding: 3.4rem 1.2rem 1rem; margin-bottom: 0; }
+  #sheet h2 { margin: 0 0 .5rem; font-size: 1.35em; line-height: 1.15; text-wrap: balance; }
+  #sheet textarea, #sheet input { border: 0; background-color: transparent; color: var(--ink); user-select: text; -webkit-user-select: text; touch-action: auto; }
+  #reply {
+    display: block; width: 100%; box-sizing: border-box; height: min(11em, 30vh); min-height: 6em; resize: none; padding: 0 .1em;
+    font-size: 1.12em !important; line-height: 1.5em;
+    background-image: repeating-linear-gradient(transparent 0 calc(1.5em - 1px), rgba(120, 90, 140, .28) calc(1.5em - 1px) 1.5em); background-attachment: local;
+  }
+  #sheet label { display: flex; justify-content: flex-end; align-items: baseline; gap: .35em; margin-top: .5rem; font-size: 1.15em; }
+  #signature { width: 7.5em; padding: 0; border-bottom: 1px solid rgba(120, 90, 140, .4) !important; }
+  #compose .row { display: flex; align-items: center; gap: .6rem; }
+  #send { font-size: 1.2em; }
+  #linkbox { width: min(88vw, 24rem); padding: .4em .6em; border: 1px solid var(--blush); border-radius: 4px; background: #150b10; font: 14px monospace; user-select: text; -webkit-user-select: text; }
+  #status { margin-top: 0; min-height: 1.4em; max-width: 88vw; text-align: center; color: var(--leaf); }
+
+  /* ---------- words and buttons over the flowers ---------- */
+  /* short phone: the message sits over the stems; tall phone: in the dark above the orchids; laptop: beside */
   #caption {
-    position: fixed; left: calc(50% - var(--w) / 2); width: var(--w); top: calc(var(--top) + var(--h) * .775);
-    transform: translateY(-50%); padding: .9em 0; text-align: center; line-height: 1.45; font-weight: 700;
-    font-size: calc(var(--w) * .058); pointer-events: none; opacity: 0; transition: opacity .6s;
-    text-shadow: 0 0 .25em #000, 0 0 .45em var(--glow), 0 0 1.1em var(--glow);
-    background: radial-gradient(closest-side, rgba(4,2,3,.86), rgba(4,2,3,.62) 55%, transparent);
+    position: fixed; left: calc(50% - var(--w) / 2); width: var(--w); top: calc(var(--top) + var(--h) * .755);
+    transform: translateY(-50%); padding: .5em 0; text-align: center; line-height: 1.1; font-weight: 700;
+    font-size: calc(var(--w) * .08); pointer-events: none; opacity: 0; transition: opacity .6s;
+    text-shadow: 0 0 .2em #000, 0 0 .5em #000, 0 0 .9em var(--ribbon);
+    background: radial-gradient(closest-side, rgba(4,2,3,.82), rgba(4,2,3,.55) 55%, transparent);
   }
   #caption.on { opacity: 1; }
-  #caption.final { font-size: calc(var(--w) * .066); }
-  #caption span { white-space: pre; }
-  /* after the third lily opens, move up so it stays in view */
-  body.budded:not(.wide) #caption { top: calc(var(--top) + var(--h) * .07); font-size: calc(var(--w) * .05); }
-  body.budded:not(.wide) #name, body.budded:not(.wide) #tip { opacity: 0; }
-  /* laptop: messages sit beside the picture, leaving the flowers clear */
-  body.wide #caption { left: 0; width: calc(50vw - var(--w) / 2); top: 50%; background: none; font-size: clamp(16px, 2.3vw, 38px); }
+  #caption.final { font-size: calc(var(--w) * .086); }
+  #caption span { white-space: pre; display: inline-block; animation: ink .6s ease-out backwards; }
+  body.tall #caption { top: calc(var(--top) * .5 + var(--h) * .05 + 8px); background: none; }
+  body.wide #caption { left: 0; width: calc(50vw - var(--w) / 2); top: 42%; background: none; font-size: clamp(24px, 3.6vw, 54px); }
 
-  #name, #tip { position: fixed; left: 0; width: 100%; text-align: center; opacity: 0; transition: opacity 1.4s; pointer-events: none; }
-  #name {
-    top: max(12px, env(safe-area-inset-top), calc(var(--top) + var(--h) * .012));
-    letter-spacing: .3em; font-size: clamp(13px, calc(var(--w) * .04), 22px); text-shadow: 0 0 .5em var(--glow), 0 0 1.2em var(--glow);
-  }
   #tip {
-    top: calc(max(12px, env(safe-area-inset-top), calc(var(--top) + var(--h) * .012)) + 2.4em);
-    font-size: clamp(11px, calc(var(--w) * .033), 17px); color: #ffc7de; text-shadow: 0 0 .4em #000, 0 0 .8em var(--glow);
+    position: fixed; left: calc(50% - var(--w) / 2); width: var(--w); bottom: calc(var(--dock) + 56px); text-align: center;
+    font-size: clamp(17px, calc(var(--w) * .05), 23px); opacity: 0; transition: opacity 1.2s; pointer-events: none;
+    text-shadow: 0 0 .3em #000, 0 0 .7em #000;
   }
-  body.wide #tip { width: calc(50vw - var(--w) / 2); top: 74%; }
-  body.bloomed #name, body.bloomed #tip { opacity: 1; }
-  body.touched #tip { opacity: 0; }
+  body.wide #tip { left: 0; width: calc(50vw - var(--w) / 2); bottom: auto; top: 60%; }
+  body.bloomed #tip { opacity: .95; }
+  body.hinted #tip, body.touched #tip { opacity: 0; }
+
+  #dock {
+    position: fixed; left: calc(50% - var(--w) / 2); width: var(--w); bottom: var(--dock);
+    display: flex; justify-content: center; align-items: center; gap: .3em;
+    font-size: clamp(17px, calc(var(--w) * .055), 23px); opacity: 0; visibility: hidden; transition: opacity 1s, visibility 1s;
+  }
+  body.wide #dock { left: 0; width: calc(50vw - var(--w) / 2); bottom: auto; top: 70%; flex-wrap: wrap; }
+  body.bloomed #dock { opacity: 1; visibility: visible; }
+  body.received #write { display: none; }
+
   #ring {
-    position: fixed; width: calc(var(--w) * .16); height: calc(var(--w) * .16); margin: calc(var(--w) * -.08);
-    left: calc(50% - var(--w) / 2 + var(--w) * .81); top: calc(var(--top) + var(--h) * .56);
-    border: 2px solid #ffd1e6; border-radius: 50%; box-shadow: 0 0 14px var(--glow), inset 0 0 14px var(--glow);
+    position: fixed; width: calc(var(--w) * .14); height: calc(var(--w) * .14); margin: calc(var(--w) * -.07); left: -99px; top: -99px;
+    border: 2px solid var(--blush); border-radius: 50%; box-shadow: 0 0 14px var(--ribbon), inset 0 0 14px var(--ribbon);
     opacity: 0; pointer-events: none;
   }
-  body.bloomed:not(.budded) #ring { animation: ring 1.7s ease-out infinite; }
-  #controls {
-    position: fixed; right: calc(50% - var(--w) / 2 + var(--w) * .03); bottom: max(1.8vh, env(safe-area-inset-bottom));
-    display: flex; flex-direction: column; align-items: flex-end; gap: .2em;
-    font-size: clamp(12px, calc(var(--w) * .033), 18px); opacity: 0; visibility: hidden; transition: opacity 1s, visibility 1s;
-  }
-  body.wide #controls { right: 3vw; }
-  body.bloomed #controls { opacity: 1; visibility: visible; }
-  #controls button { background: none; border: 0; color: #e3bfd1; padding: .5em .3em; text-shadow: 0 0 .5em #000; }
-  #loading { position: fixed; top: 50%; width: 100%; text-align: center; font-size: 15px; color: #e27aac; pointer-events: none; }
+  body.bloomed:not(.budded) #ring { animation: ring 1.9s ease-out infinite; }
 
-  @keyframes float { 50% { transform: translateY(-1.3vh); } }
-  @keyframes pulse { 50% { opacity: .62; } }
-  @keyframes ink { from { opacity: 0; filter: blur(3px); transform: translateY(-.15em); } }
-  @keyframes ring { from { transform: scale(.35); opacity: 1; } to { transform: scale(1.25); opacity: 0; } }
+  #sound, #credit { position: fixed; top: max(8px, env(safe-area-inset-top)); }
+  #sound { right: 6px; z-index: 4; font-size: 19px; }
+  #sound[aria-pressed="false"] { opacity: .5; text-decoration: line-through; }
+  #credit { left: 12px; margin: 0; padding-top: 12px; font-size: 14px; color: #000; opacity: 0; transition: opacity 1s; pointer-events: none; }
+  body.art #credit { opacity: 1; }
+  body.wide #credit { top: auto; bottom: 10px; }
+  body.writing #caption, body.writing #tip, body.writing #dock, body.writing #ring, body.writing #credit { visibility: hidden; }
+  #loading { position: fixed; top: 50%; width: 100%; text-align: center; font-size: 22px; pointer-events: none; }
+
+  @keyframes float { 50% { transform: translateY(-1.1vh) rotate(.4deg); } }
+  @keyframes ink { from { opacity: 0; filter: blur(4px); transform: translateY(-.12em); } }
+  @keyframes ring { from { transform: scale(.35); opacity: 1; } to { transform: scale(1.3); opacity: 0; } }
+  @media (prefers-reduced-motion: reduce) {
+    #envelope, body.bloomed:not(.budded) #ring { animation: none; }
+    body.bloomed:not(.budded) #ring { opacity: .8; }
+    .c.on, #caption span { animation: none; }
+  }
 </style>
 </head>
 <body>
-<video id="grow" muted playsinline preload="auto" aria-label="Гэрэлтсэн үсгүүдээс ургаж буй ягаан сараана цэцэг"></video>
+<video id="grow" muted playsinline preload="auto" aria-label="Гэрэлтсэн үсгүүдээс ургаж буй ягаан сараана, цагаан орхидей цэцэг"></video>
 <video id="alive" muted loop playsinline preload="auto" aria-hidden="true"></video>
 <video id="bud" muted playsinline preload="auto" aria-hidden="true"></video>
 <video id="alive2" muted loop playsinline preload="auto" aria-hidden="true"></video>
@@ -174,9 +208,6 @@
 
 <svg width="0" height="0" style="position:absolute" aria-hidden="true">
   <defs>
-    <linearGradient id="satin" x1="0" y1="0" x2="1" y2="1">
-      <stop offset="0" stop-color="#ffd3e6"/><stop offset=".35" stop-color="#ee5f9e"/><stop offset=".62" stop-color="#ffa3cb"/><stop offset="1" stop-color="#c43a78"/>
-    </linearGradient>
     <linearGradient id="cream" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#fffefb"/><stop offset="1" stop-color="#efe6da"/></linearGradient>
     <linearGradient id="side" x1="0" y1="0" x2="1" y2="0"><stop offset="0" stop-color="#f1e9de"/><stop offset=".5" stop-color="#fbf7f0"/><stop offset="1" stop-color="#f1e9de"/></linearGradient>
   </defs>
@@ -187,7 +218,7 @@
     <rect x="20" y="100" width="360" height="200" rx="4" fill="#ddd1c2"/>
     <path class="flap opened" d="M20 100 L200 6 L380 100Z" fill="#ece3d7"/>
     <g class="sheet">
-      <rect x="44" y="110" width="312" height="172" rx="3" fill="#fffdf8"/>
+      <rect x="44" y="110" width="312" height="172" rx="3" fill="#fffaf3"/>
       <path d="M80 140H320 M80 162H320 M80 184H260" stroke="#c9bdb0" stroke-width="2" fill="none"/>
     </g>
     <path d="M20 100 L200 205 L20 300Z M380 100 L200 205 L380 300Z" fill="url(#side)"/>
@@ -196,54 +227,73 @@
     <g class="band left"><svg x="20" y="170" width="180" height="25" viewBox="0 0 180 25"><image href="band.png?v=1" width="360" height="25.2"/></svg></g>
     <g class="band right"><svg x="200" y="170" width="180" height="25" viewBox="180 0 180 25"><image href="band.png?v=1" width="360" height="25.2"/></svg></g>
     <g class="bow"><image href="bow.png?v=1" x="134" y="152" width="132" height="108.7"/></g>
-    <text x="200" y="288" text-anchor="middle">Хүслэнд ♡</text>
+    <text id="to" x="200" y="290" text-anchor="middle">Хүслэнд ♡</text>
   </svg>
-  <div class="hint">дарж нээгээрэй</div>
+  <div id="hint">дарж нээгээрэй</div>
 </div>
 
 <div id="letter" class="screen">
-  <div id="paper">
+  <div id="paper" class="paper">
     <div class="page"></div>
     <img class="bowtie" src="bow.png?v=1" alt="">
     <div id="lines"></div>
-    <div class="seal">♥&#xFE0E;</div>
   </div>
-  <button id="bloom" class="pill hidden">цэцгээ үзэх ✿</button>
+  <button id="bloom" class="ribbon hidden">цэцгээ үзэх ✿</button>
 </div>
 
 <div id="caption" aria-live="polite"></div>
-<div id="name">✦ Хүслэнд ✦</div>
-<div id="tip">цэцэг, навчийг хөндөж үзээрэй ✿</div>
-<div id="controls">
-  <button id="reread">✉ захиа</button>
-  <button id="again">↻ дахин үзэх</button>
+<div id="tip">цэцэг, навчинд хүрч үзээрэй ✿</div>
+<div id="dock">
+  <button id="reread" class="quiet">захиа</button>
+  <button id="write" class="ribbon">хариу бичих</button>
+  <button id="again" class="quiet">дахин үзэх</button>
 </div>
+
+<div id="compose" class="screen" role="dialog" aria-labelledby="compose-title">
+  <div id="sheet" class="paper">
+    <div class="page"></div>
+    <img class="bowtie" src="bow.png?v=1" alt="">
+    <h2 id="compose-title">Надад бас захиа бичээрэй ♡</h2>
+    <textarea id="reply" maxlength="700" placeholder="Энд бичээрэй…" aria-label="Захиа"></textarea>
+    <label>— <input id="signature" maxlength="40" value="Хүслэн" aria-label="Нэр" autocomplete="off"></label>
+  </div>
+  <div class="row">
+    <button id="send" class="ribbon">илгээх</button>
+    <button id="back" class="quiet">буцах</button>
+  </div>
+  <input id="linkbox" readonly hidden aria-label="Захианы холбоос">
+  <p id="status" role="status"></p>
+</div>
+
+<button id="sound" class="quiet" aria-pressed="true">♪ дуу</button>
+<p id="credit">сараана цэцгийн зураг: diamondart.dev</p>
 <div id="loading"></div>
 
 <script>
 const LETTER = [
   'Хүслэн ээ,', '',
   'Чи бол миний сэтгэлийг', 'догдлуулсан хүн.', '',
-  'Энэ 2026 онд миний уулзсан', 'хамгийн сайхан хүн бол чи.', '',
+  '2026 онд миний уулзсан', 'хамгийн сайхан хүн бол чи.', '',
   'Чи үнэхээр эрч хүчтэй,', 'бас хөгжилтэй.', '',
   'Чи маш хөөрхөн.', '',
-  'Чи яг байгаагаараа', 'л төгс шүү.', '',
-  'Энэ сараана цэцгийг', 'чамд зориулав ♡',
+  'Чи яг байгаагаараа л', 'төгс шүү.', '',
+  'Энэ цэцгийг', 'чамд зориулав ♡',
 ];
-// [from second, to second, message] while the lilies grow
+// [from second, to second, message] while the flowers grow
 const CAPTIONS = [
-  [0.8, 3.3, 'чи намайг\nдогдлуулсан ✦'],
+  [0.8, 3.3, 'чи миний сэтгэлийг\nдогдлуулсан ✦'],
   [3.7, 6.0, 'эрч хүчтэй,\nхөгжилтэй'],
   [6.4, 8.6, 'үнэхээр\nхөөрхөн ♡'],
-  [9.1, Infinity, 'Хүслэн,\nчи байгаагаараа\nл төгс ♡'],
+  [9.1, Infinity, 'Хүслэн,\nчи байгаагаараа л\nтөгс ♡'],
 ];
 const FINAL = 3;
 const BUD_MESSAGE = 4;
-CAPTIONS.push([Infinity, Infinity, 'нэг нь бас чамд\nзориулж дэлгэрлээ ♡']);
-const WORDS = ['хөөрхөн ♡', 'хөгжилтэй', 'эрч хүчтэй', 'төгс', 'Хүслэн ♡'];
+const NEWYEAR = 5;
+CAPTIONS.push([Infinity, Infinity, 'бас нэг цэцэг\nчамд зориулж дэлгэрлээ ♡']);
+// the very last thing on screen
+CAPTIONS.push([Infinity, Infinity, 'Шинэ жилийн\nмэнд хүргэе!\n2027 ✦']);
 // shown one after another when a flower is touched
-const NOTES = ['хөөрхөн ♡', 'эрч хүчтэй ✦', 'хөгжилтэй ✿', 'чи бол төгс ♡', 'сэтгэл догдлуулдаг ✦', 'байгаагаараа л сайхан ♡', 'энэ жилийн хамгийн сайхан хүн ♡'];
-const GLYPHS = '.:;+*#~=';
+const NOTES = ['хөөрхөн ♡', 'эрч хүчтэй ✦', 'хөгжилтэй ✿', 'чи төгс шүү ♡', 'сэтгэл догдлуулдаг ✦', 'байгаагаараа л сайхан ♡', '2026 оны хамгийн сайхан хүн ♡'];
 
 const $ = id => document.getElementById(id);
 const grow = $('grow'), alive = $('alive'), bud = $('bud'), alive2 = $('alive2');
@@ -254,10 +304,14 @@ videos.forEach(v => { v.muted = true; });
 const clamp = (v, a = 0, b = 1) => Math.max(a, Math.min(b, v));
 const random = (a, b) => a + Math.random() * (b - a);
 const pick = list => list[Math.floor(Math.random() * list.length)];
+const calm = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+const recall = key => { try { return localStorage.getItem(key); } catch { return null; } };
+const remember = (key, value) => { try { localStorage.setItem(key, value); } catch {} };
 
 let phase = 'intro'; // intro, opening, typing, ready, flying, growing, bloomed, budding
-let budded = false;
+let budded = false, writing = false;
 let screen = { W: 0, H: 0, w: 0, h: 0, top: 0, wide: false };
+let bodies = [];
 
 /* ---------- fit any screen ---------- */
 function resize() {
@@ -271,14 +325,78 @@ function resize() {
   style.setProperty('--h', h + 'px');
   style.setProperty('--top', top + 'px');
   body.classList.toggle('wide', wide);
+  body.classList.toggle('tall', !wide && top >= 100);
   body.classList.toggle('fade-top', !wide && top > 4);
   const dpr = Math.min(window.devicePixelRatio || 1, 2);
   fx.width = W * dpr;
   fx.height = H * dpr;
   fx.getContext('2d').setTransform(dpr, 0, 0, dpr, 0, 0);
+  placeRing();
+}
+// the pulsing circle that invites a tap on the closed bud
+function placeRing() {
+  if (!bodies.length) return;
+  const [x, y] = toScreen(...bodies[2].points[2]);
+  $('ring').style.left = x + 'px';
+  $('ring').style.top = y + 'px';
 }
 window.addEventListener('resize', resize);
 resize();
+
+/* ---------- sound: little bells and rustling, made on the spot ---------- */
+let audio = null, master = null, noise = null, lastRustle = 0, soundOn = recall('sound') !== 'off';
+const BELLS = [523.25, 587.33, 659.25, 783.99, 880, 1046.5, 1174.66, 1318.51];
+function unlockAudio() {
+  const Context = window.AudioContext || window.webkitAudioContext;
+  if (!soundOn || !Context) return;
+  if (!audio) {
+    audio = new Context();
+    master = audio.createGain();
+    master.gain.value = .55;
+    master.connect(audio.destination);
+  }
+  if (audio.state !== 'running') audio.resume().catch(() => {});
+}
+['pointerdown', 'pointerup', 'keydown'].forEach(type => document.addEventListener(type, unlockAudio, true));
+function chime(freq, delay = 0, level = .13) {
+  if (!soundOn || !audio) return;
+  const at = audio.currentTime + delay;
+  for (const [ratio, gain, tail] of [[1, level, 1.6], [2.76, level * .22, .45]]) {
+    const tone = audio.createOscillator(), envelopeGain = audio.createGain();
+    tone.frequency.value = freq * ratio;
+    envelopeGain.gain.setValueAtTime(.0001, at);
+    envelopeGain.gain.exponentialRampToValueAtTime(gain, at + .012);
+    envelopeGain.gain.exponentialRampToValueAtTime(.0001, at + tail);
+    tone.connect(envelopeGain).connect(master);
+    tone.start(at);
+    tone.stop(at + tail + .05);
+  }
+}
+const arpeggio = (notes, gap = .13) => notes.forEach((note, i) => chime(BELLS[note], i * gap));
+function rustle(strength) {
+  if (!soundOn || !audio || performance.now() - lastRustle < 170) return;
+  lastRustle = performance.now();
+  if (!noise) {
+    noise = audio.createBuffer(1, audio.sampleRate * .28, audio.sampleRate);
+    const data = noise.getChannelData(0);
+    for (let i = 0; i < data.length; i++) data[i] = (Math.random() * 2 - 1) * (1 - i / data.length) ** 2 * Math.min(1, i / 500);
+  }
+  const source = audio.createBufferSource(), band = audio.createBiquadFilter(), gain = audio.createGain();
+  source.buffer = noise;
+  band.type = 'bandpass';
+  band.frequency.value = random(2200, 4200);
+  band.Q.value = .8;
+  gain.gain.value = clamp(strength * .1, .02, .09);
+  source.connect(band).connect(gain).connect(master);
+  source.start();
+}
+$('sound').setAttribute('aria-pressed', soundOn);
+$('sound').addEventListener('click', () => {
+  soundOn = !soundOn;
+  remember('sound', soundOn ? 'on' : 'off');
+  $('sound').setAttribute('aria-pressed', soundOn);
+  if (soundOn) { unlockAudio(); arpeggio([2, 4], .1); } else audio?.suspend();
+});
 
 /* ---------- videos: download fully first, so they never freeze halfway ---------- */
 let progress = 0;
@@ -303,10 +421,10 @@ async function download(url, onProgress) {
   }
 }
 const load = (video, file, onProgress) => download(file, onProgress).then(url => { video.src = url; });
-const growReady = load(grow, 'grow.mp4?v=2', p => { progress = p; });
-const aliveReady = growReady.then(() => load(alive, 'alive.mp4?v=2')).then(() => { if (phase === 'bloomed' && !budded) play(alive); });
-const budReady = aliveReady.then(() => load(bud, 'bud.mp4?v=3'));
-budReady.then(() => load(alive2, 'alive2.mp4?v=3')).then(() => { if (budded && bud.ended) play(alive2); });
+const growReady = load(grow, 'grow.mp4?v=5', p => { progress = p; });
+const aliveReady = growReady.then(() => load(alive, 'alive.mp4?v=5')).then(() => { if (phase === 'bloomed' && !budded) play(alive); });
+const budReady = aliveReady.then(() => load(bud, 'bud.mp4?v=5'));
+budReady.then(() => load(alive2, 'alive2.mp4?v=5')).then(() => { if (budded && bud.ended) play(alive2); });
 const play = video => video.play().catch(() => {});
 
 // Fade one video in, then put away the ones underneath.
@@ -324,23 +442,44 @@ function only(video) {
 
 /* ---------- letter ---------- */
 const chars = [];
-for (const text of LETTER) {
-  const line = document.createElement('div');
-  line.className = text ? 'line' : 'line gap';
-  for (const ch of text) {
-    const span = document.createElement('span');
-    span.className = 'c';
-    span.textContent = ch;
-    line.append(span);
-    chars.push(span);
+const graphemes = window.Intl?.Segmenter
+  ? text => Array.from(new Intl.Segmenter().segment(text), part => part.segment)
+  : text => Array.from(text);
+// wrap: for a letter someone typed, whose lines may be longer than the paper
+function writeLetter(lines, wrap) {
+  $('lines').textContent = '';
+  chars.length = 0;
+  for (const text of lines) {
+    const line = document.createElement('div');
+    line.className = !text ? 'line gap' : wrap ? 'line wrap' : 'line';
+    const words = wrap ? text.split(' ') : [text];
+    words.forEach((word, i) => {
+      let box = line;
+      if (wrap && word && word.length <= 14) {
+        box = document.createElement('span');
+        box.className = 'w';
+        line.append(box);
+      }
+      for (const ch of graphemes(word)) {
+        const span = document.createElement('span');
+        span.className = 'c';
+        span.textContent = ch;
+        box.append(span);
+        chars.push(span);
+      }
+      if (i < words.length - 1) line.append(' ');
+    });
+    $('lines').append(line);
   }
-  $('lines').append(line);
 }
-let typeTimer = 0;
+writeLetter(LETTER, false);
+
+let typeTimer = 0, received = false;
 function typeNext(i) {
   if (i >= chars.length) return finishTyping();
   chars[i].classList.add('on');
-  const pause = /[,.]/.test(chars[i].textContent) ? 260 : 48;
+  if (received) chars[i].scrollIntoView({ block: 'nearest' });
+  const pause = /[,.!?]/.test(chars[i].textContent) ? 260 : received ? 34 : 48;
   typeTimer = setTimeout(typeNext, pause, i + 1);
 }
 function finishTyping() {
@@ -354,6 +493,8 @@ function openEnvelope() {
   if (phase !== 'intro') return;
   phase = 'opening';
   envelope.classList.add('open');
+  unlockAudio();
+  arpeggio([0, 2, 4, 5], .16);
   setTimeout(() => {
     $('intro').classList.remove('show');
     $('letter').classList.add('show');
@@ -361,11 +502,11 @@ function openEnvelope() {
     typeTimer = setTimeout(typeNext, 700, 0);
   }, 2200);
 }
-$('intro').addEventListener('click', openEnvelope);
-envelope.addEventListener('keydown', e => { if (e.key === 'Enter' || e.key === ' ') openEnvelope(); });
+envelope.addEventListener('keydown', e => { if (e.key === 'Enter' || e.key === ' ') openLink.then(openEnvelope); });
+$('intro').addEventListener('click', () => openLink.then(openEnvelope));
 $('letter').addEventListener('click', () => { if (phase === 'typing') finishTyping(); });
 
-/* the letter's words turn to light, fall to the ground and the lilies grow from them */
+/* the letter's words turn to light, fall to the ground and the flowers grow from them */
 let flights = [];
 $('bloom').addEventListener('click', async event => {
   event.stopPropagation();
@@ -373,13 +514,14 @@ $('bloom').addEventListener('click', async event => {
   phase = 'flying';
   $('bloom').classList.add('hidden');
   paper.classList.add('dissolve');
+  arpeggio([5, 4, 3, 2, 1, 0], .12);
   const rootX = (screen.W - screen.w) / 2 + screen.w * 0.6, rootY = screen.H - 4;
-  const light = { color: '#ff9ecb', textShadow: '0 0 8px #ff69aa' };
+  const light = { color: '#ff9ecb', textShadow: '0 0 8px #e4528c' };
   flights = chars.map(c => {
     const box = c.getBoundingClientRect();
-    const dx = rootX - box.left - box.width / 2, dy = rootY - box.top - box.height / 2;
+    const dx = calm ? 0 : rootX - box.left - box.width / 2, dy = calm ? 0 : rootY - box.top - box.height / 2;
     return c.animate(
-      [{ transform: 'none', color: '#161216', textShadow: '0 0 0 transparent', opacity: 1 },
+      [{ transform: 'none', color: '#18121a', textShadow: '0 0 0 transparent', opacity: 1 },
        { ...light, opacity: 1, offset: .3 },
        { ...light, transform: `translate(${dx}px, ${dy}px) scale(.3)`, opacity: 0 }],
       { duration: random(1000, 1500), delay: random(0, 500), easing: 'cubic-bezier(.5,0,.75,.6)', fill: 'forwards' });
@@ -389,10 +531,23 @@ $('bloom').addEventListener('click', async event => {
   startGrowth();
 });
 
+let hintTimer = 0;
+let finalAt = 0, fireworks = [];
+function celebrate() {
+  fireworks = [0, 1, 2, 3, 4, 5, 6].map(i => setTimeout(() => {
+    if (!living()) return;
+    const [x, y] = toScreen(random(.14, .86), random(.14, .8));
+    burst(x, y, 26, FESTIVE);
+    chime(BELLS[(i * 2) % BELLS.length], 0, .09);
+  }, i * 420));
+}
 function reset() {
+  fireworks.forEach(clearTimeout);
+  finalAt = 0;
   clearTimeout(layerTimer);
+  clearTimeout(hintTimer);
   videos.forEach(v => { v.pause(); v.classList.remove('show'); if (v.src) v.currentTime = 0; });
-  body.classList.remove('bloomed', 'budded', 'touched', 'warped');
+  body.classList.remove('art', 'bloomed', 'budded', 'touched', 'hinted', 'warped');
   front = grow;
   shown = null;
   held = null;
@@ -406,6 +561,7 @@ function reset() {
 function startGrowth() {
   reset();
   phase = 'growing';
+  body.classList.add('art');
   grow.classList.add('show');
   $('loading').textContent = '';
   // If the phone blocks playback (battery saver), one more tap starts it.
@@ -418,8 +574,10 @@ function startGrowth() {
 }
 grow.addEventListener('ended', () => {
   phase = 'bloomed';
-  bloomedAt = performance.now();
+  bloomedAt = finalAt = performance.now();
   body.classList.add('bloomed');
+  hintTimer = setTimeout(() => body.classList.add('hinted'), 7000);
+  arpeggio([2, 4, 6], .18);
   if (alive.src) play(alive);
 });
 alive.addEventListener('playing', () => requestAnimationFrame(() => {
@@ -430,8 +588,11 @@ alive.addEventListener('playing', () => requestAnimationFrame(() => {
 async function openBud() {
   phase = 'budding';
   budded = true;
+  finalAt = 0;
+  fireworks.forEach(clearTimeout);
   body.classList.add('budded');
   setCaption(BUD_MESSAGE);
+  arpeggio([0, 2, 3, 4, 5, 7], .17);
   await budReady;
   if (phase !== 'budding') return;
   bud.currentTime = 0;
@@ -442,7 +603,7 @@ bud.addEventListener('ended', () => {
   if (phase !== 'budding') return;
   phase = 'bloomed';
   if (alive2.src) play(alive2);
-  setTimeout(() => { if (budded && phase === 'bloomed') setCaption(FINAL); }, 2600);
+  setTimeout(() => { if (budded && phase === 'bloomed') finalAt = performance.now(); }, 2600);
 });
 alive2.addEventListener('playing', () => requestAnimationFrame(() => { if (budded) only(alive2); }));
 
@@ -452,36 +613,143 @@ $('reread').addEventListener('click', () => {
   phase = 'ready';
   flights.forEach(f => f.cancel());
   paper.classList.remove('dissolve');
+  $('letter').scrollTop = 0;
   $('bloom').classList.remove('hidden');
   $('letter').classList.add('show');
 });
 
-/* ---------- the plant: what a finger can feel, and how each part springs back ---------- */
+/* ---------- a letter back: it travels inside the link itself, no server needed ---------- */
+const toBase64 = bytes => btoa(String.fromCharCode(...bytes)).replace(/\+/g, '-').replace(/\//g, '_').replace(/=+$/, '');
+const fromBase64 = text => Uint8Array.from(atob(text.replace(/-/g, '+').replace(/_/g, '/')), c => c.charCodeAt(0));
+const through = async (bytes, stream) => new Uint8Array(await new Response(new Blob([bytes]).stream().pipeThrough(stream)).arrayBuffer());
+async function pack(message) {
+  const bytes = new TextEncoder().encode(JSON.stringify(message));
+  if (window.CompressionStream) {
+    try { return 'z' + toBase64(await through(bytes, new CompressionStream('deflate-raw'))); } catch {}
+  }
+  return 'p' + toBase64(bytes);
+}
+async function unpack(code) {
+  let bytes = fromBase64(code.slice(1));
+  if (code[0] === 'z') bytes = await through(bytes, new DecompressionStream('deflate-raw'));
+  else if (code[0] !== 'p') throw new Error('unknown letter');
+  const { n, t } = JSON.parse(new TextDecoder().decode(bytes));
+  if (typeof n !== 'string' || typeof t !== 'string' || !t.trim()) throw new Error('empty letter');
+  return { n: n.slice(0, 40), t: t.slice(0, 700) };
+}
+
+const reply = $('reply'), signature = $('signature'), say = text => { $('status').textContent = text; };
+const current = () => ({ n: signature.value.trim(), t: reply.value.trim() });
+let prepared = { key: '', url: '' };
+// the link is made during typing, so that pressing send can open the share sheet at once
+async function prepare() {
+  const message = current(), key = JSON.stringify(message);
+  const code = await pack(message);
+  if (key === JSON.stringify(current())) prepared = { key, url: new URL('reply.html#r=' + code, location.href.split('#')[0]).href };
+}
+try {
+  const draft = JSON.parse(recall('reply-draft'));
+  if (draft) { reply.value = draft.t; signature.value = draft.n; prepare(); }
+} catch {}
+for (const field of [reply, signature]) {
+  field.addEventListener('input', () => {
+    remember('reply-draft', JSON.stringify(current()));
+    say('');
+    $('linkbox').hidden = true;
+    prepare();
+  });
+}
+function compose(open) {
+  writing = open;
+  body.classList.toggle('writing', open);
+  $('compose').classList.toggle('show', open);
+  held = null;
+  finger.on = false;
+  say('');
+}
+$('write').addEventListener('click', () => compose(true));
+$('back').addEventListener('click', () => compose(false));
+document.addEventListener('keydown', e => { if (e.key === 'Escape' && writing) compose(false); });
+$('send').addEventListener('click', async () => {
+  const message = current();
+  if (!message.t) { say('Эхлээд хэдэн үг бичээрэй ♡'); reply.focus(); return; }
+  if (prepared.key !== JSON.stringify(message)) await prepare();
+  const url = prepared.url;
+  if (navigator.share) {
+    try {
+      await navigator.share({ title: 'Захиа ♡', text: 'Чамд захиа бичлээ ♡', url });
+      say('Илгээлээ ♡');
+      arpeggio([2, 4, 5, 7], .12);
+      return;
+    } catch (error) {
+      if (error.name === 'AbortError') return;
+    }
+  }
+  try {
+    await navigator.clipboard.writeText(url);
+    say('Холбоосыг хууллаа. Одоо надад чатаар явуулаарай ♡');
+  } catch {
+    $('linkbox').value = url;
+    $('linkbox').hidden = false;
+    $('linkbox').select();
+    say('Энэ холбоосыг хуулж надад явуулаарай ♡');
+  }
+});
+
+// opened from a reply link: show the letter that came back
+const openLink = (async () => {
+  const code = new URLSearchParams(location.hash.slice(1)).get('r');
+  if (!code) return;
+  try {
+    const { n, t } = await unpack(code);
+    received = true;
+    body.classList.add('received');
+    $('to').textContent = (n || 'чамд') + ' ♡';
+    $('hint').textContent = 'захиа ирлээ ♡ дарж нээгээрэй';
+    writeLetter(n ? [...t.split(/\r?\n/), '', '— ' + n] : t.split(/\r?\n/), true);
+    CAPTIONS.forEach((c, i) => { if (i !== NEWYEAR) c[2] = i === FINAL ? (n ? n + ' ♡' : '♡') : i === BUD_MESSAGE ? '♡' : ''; });
+    NOTES.splice(0, NOTES.length, '♡', '✿', '✦');
+    $('bloom').textContent = 'цэцэг үзэх ✿';
+  } catch {
+    $('hint').textContent = 'Холбоос дутуу байна. Дахин явуулж өгөхийг хүсээрэй.';
+  }
+})();
+window.addEventListener('hashchange', () => location.reload());
+
+/* ---------- the plants: what a finger can feel, and how each part springs back ---------- */
 // freq: swings per second, damp: how fast it settles, max: furthest bend, wind: idle breeze
 const KINDS = {
-  flower: { freq: 1.5, damp: .09, max: .062, wind: .0028 },
-  bud: { freq: 2, damp: .09, max: .06, wind: .003 },
-  leaf: { freq: 2.5, damp: .07, max: .065, wind: .0045 },
-  grass: { freq: 3.1, damp: .07, max: .06, wind: .0055 },
+  flower: { freq: 1.5, damp: .09, max: .05, wind: .0024 },
+  bud: { freq: 2, damp: .09, max: .048, wind: .0026 },
+  leaf: { freq: 2.5, damp: .07, max: .052, wind: .0036 },
+  grass: { freq: 3.1, damp: .07, max: .048, wind: .0044 },
+  stem: { freq: 1.1, damp: .06, max: .04, wind: .003 },
+  orchid: { freq: 2.2, damp: .065, max: .04, wind: .0032 },
+  buds: { freq: 2.7, damp: .06, max: .045, wind: .004 },
 };
-let bodies = [], held = null, lastStep = 0;
+let held = null, lastStep = 0;
 // positions below are in picture widths: x 0..1 across, y 0..1.78 down
 const finger = { x: 0, y: 0, vx: 0, vy: 0, at: 0, on: false, down: false, mouse: false };
-let bursts = [], rings = [], notes = [], noteIndex = 0, pressed = null, lastTrail = 0;
-const living = () => phase === 'bloomed' || phase === 'budding';
+let bursts = [], rings = [], notes = [], noteIndex = 0, pressed = null;
+const living = () => !writing && (phase === 'bloomed' || phase === 'budding');
 const toPicture = (x, y) => [(x - (screen.W - screen.w) / 2) / screen.w, (y - screen.top) / screen.w];
 const toScreen = (x, y) => [(screen.W - screen.w) / 2 + x * screen.w, screen.top + y * screen.w];
 const opened = () => !budded ? 0 : phase === 'budding' ? clamp(bud.currentTime / (bud.duration || 3.5)) : 1;
 const pointsOf = b => b.opened && opened() > .5 ? b.opened : b.points;
-const isFlower = b => b.kind === 'flower' || (b.kind === 'bud' && opened() > .5);
+const isFlower = b => b.kind === 'flower' || b.kind === 'orchid' || (b.kind === 'bud' && opened() > .5);
 
-fetch('rig.json?v=2').then(r => r.json()).then(rig => {
-  bodies = rig.bodies.map((b, i) => ({ ...b, ...KINDS[b.kind], seat: rig.seats[i] || null, phase: i * 1.7, x: 0, y: 0, vx: 0, vy: 0, a: 0, va: 0, shed: 0 }));
+fetch('rig.json?v=4').then(r => r.json()).then(rig => {
+  bodies = rig.bodies.map((b, i) => ({ ...b, ...KINDS[b.kind], phase: i * 1.7, x: 0, y: 0, vx: 0, vy: 0, a: 0, va: 0, shed: 0 }));
+  placeRing();
 });
 
 // where a point of a part is right now
 function where(b, p) {
   let x = p[0] + p[2] * b.x, y = p[1] + p[2] * b.y;
+  if (b.parent !== undefined) { // an orchid also rides on its stem
+    x += b.carry * bodies[b.parent].x;
+    y += b.carry * bodies[b.parent].y;
+  }
   if (b.seat && p[2] > .9) {
     x -= b.a * (p[1] - b.seat[1]);
     y += b.a * (p[0] - b.seat[0]);
@@ -518,38 +786,45 @@ function physics(now) {
 
   // a finger passing through pushes leaves, petals and grass aside
   if (finger.on) {
-    const radius = finger.mouse ? .026 : .042;
+    const radius = finger.mouse ? .024 : .04, speed = Math.hypot(finger.vx, finger.vy);
     for (const b of bodies) {
       if (held && held.b === b) continue;
       const c = contact(b, finger.x, finger.y, radius);
       if (!c) continue;
+      if (speed > .25) rustle(speed * .4);
       const give = c.depth * c.w / (c.w * c.w + .12);
       b.x += c.nx * give * .35;
       b.y += c.ny * give * .2;
       b.vx += c.nx * give * 2.5 + finger.vx * c.w * .035;
       b.vy += c.ny * give * 1.5 + finger.vy * c.w * .02;
       if (b.seat) b.va += ((c.px - b.seat[0]) * c.ny - (c.py - b.seat[1]) * c.nx) * c.depth * 18;
+      if (b.parent !== undefined) { // and the stem feels it too
+        bodies[b.parent].vx += c.nx * give * .5 + finger.vx * .006;
+        bodies[b.parent].vy += c.ny * give * .3 + finger.vy * .004;
+      }
     }
   }
   finger.vx *= .8;
   finger.vy *= .8;
 
-  for (const b of bodies) {
+  bodies.forEach((b, index) => {
     const k = (2 * Math.PI * b.freq) ** 2, friction = 2 * b.damp * 2 * Math.PI * b.freq;
+    const wind = calm ? 0 : b.wind;
     for (let i = 0, parts = Math.ceil(dt * 150); i < parts; i++) {
       const step = dt / parts;
       let ax, ay, aa;
-      if (held && held.b === b) {
-        // caught between two fingers: follow them
+      if (held && (held.b === b || held.b.parent === index)) {
+        // caught between two fingers: follow them; a stem follows a little when its flower is pulled
+        const own = held.b === b, share = own ? 1 : .4;
         const dx = finger.x - held.sx, dy = finger.y - held.sy, reach = b.max * 1.15;
-        const give = d => reach * Math.tanh(d / Math.max(held.w, .45) / reach);
-        ax = 800 * (held.bx + give(dx) - b.x) - 40 * b.vx;
-        ay = 800 * (held.by + .6 * give(dy) - b.y) - 40 * b.vy;
-        aa = 300 * (clamp((held.rx * dy - held.ry * dx) * 3, -.11, .11) - b.a) - 24 * b.va;
+        const give = d => reach * Math.tanh(d * share / Math.max(own ? held.w : 1, .45) / reach);
+        ax = 800 * ((own ? held.bx : 0) + give(dx) - b.x) - 40 * b.vx;
+        ay = 800 * ((own ? held.by : 0) + .6 * give(dy) - b.y) - 40 * b.vy;
+        aa = own ? 300 * (clamp((held.rx * dy - held.ry * dx) * 3, -.11, .11) - b.a) - 24 * b.va : -150 * b.a - 3 * b.va;
       } else {
-        const breeze = b.wind * (Math.sin(t * .9 + b.phase) + .5 * Math.sin(t * 2.1 + b.phase * 2.3));
+        const breeze = wind * (Math.sin(t * .9 + b.phase) + .5 * Math.sin(t * 2.1 + b.phase * 2.3));
         ax = -k * (b.x - breeze) - friction * b.vx;
-        ay = -k * (b.y - .3 * b.wind * Math.sin(t * 1.3 + b.phase)) - friction * b.vy;
+        ay = -k * (b.y - .3 * wind * Math.sin(t * 1.3 + b.phase)) - friction * b.vy;
         aa = -150 * b.a - 3 * b.va;
       }
       b.vx += ax * step; b.vy += ay * step; b.va += aa * step;
@@ -566,21 +841,23 @@ function physics(now) {
     if (isFlower(b) && Math.hypot(b.vx, b.vy) > .2 && now - b.shed > 70) {
       b.shed = now;
       const [x, y] = toScreen(...where(b, pointsOf(b)[0]));
+      const colors = b.kind === 'orchid' ? ['#ffffff', '#fff3c4'] : ['#ffd27a', '#ffe9b0', '#ffb45c'];
       for (let i = 0; i < 2; i++) {
-        bursts.push({ x: x + random(-.05, .05) * screen.w, y: y + random(-.04, .02) * screen.w, born: now, life: random(800, 1500), vx: b.vx * screen.w * .2 + random(-20, 20), vy: random(-40, 5), size: random(7, 12), c: '•', color: pick(['#ffd27a', '#ffe9b0', '#ffb45c']) });
+        bursts.push({ x: x + random(-.05, .05) * screen.w, y: y + random(-.04, .02) * screen.w, born: now, life: random(800, 1500), vx: b.vx * screen.w * .2 + random(-20, 20), vy: random(-40, 5), size: random(7, 12), c: '•', color: pick(colors) });
       }
     }
-  }
+  });
 }
 
 /* draws the current video with every part bent by its spring */
 const stage = $('stage');
 const weightsImage = new Image();
-weightsImage.src = 'weights.png?v=2';
-let glx = null, uni = {}, sheets = [], shown = null, fade = 1;
+weightsImage.src = 'weights.png?v=4';
+let glx = null, broken = false, uni = {}, sheets = [], shown = null, fade = 1;
 
 const VERTEX = `attribute vec2 corner; varying vec2 uv;
 void main() { uv = vec2(corner.x + 1.0, 1.0 - corner.y) * 0.5; gl_Position = vec4(corner, 0.0, 1.0); }`;
+// 18 parts, three to a tile of the weight map; see rig.py
 const FRAGMENT = `#ifdef GL_FRAGMENT_PRECISION_HIGH
 precision highp float;
 #else
@@ -589,26 +866,31 @@ precision mediump float;
 varying vec2 uv;
 uniform sampler2D now, before, weights;
 uniform float fade, opened;
-uniform vec2 push[9], seat[3];
-uniform float turn[3];
+uniform vec3 push[18];
+uniform vec2 seat[18];
 const float TALL = 1.7777778;
 vec3 map(float column, vec2 at) {
   vec2 half_pixel = vec2(0.5 / 270.0, 0.5 / 480.0);
   vec2 inside = clamp(at, half_pixel, 1.0 - half_pixel);
-  vec3 closed = texture2D(weights, (vec2(column, 0.0) + inside) / vec2(3.0, 2.0)).rgb;
-  vec3 open = texture2D(weights, (vec2(column, 1.0) + inside) / vec2(3.0, 2.0)).rgb;
-  return mix(closed, open, opened);
+  vec2 closed = (vec2(column, 0.0) + inside) / vec2(6.0, 2.0);
+  vec2 open = closed + vec2(0.0, 0.5);
+  if (opened <= 0.0) return texture2D(weights, closed).rgb;
+  if (opened >= 1.0) return texture2D(weights, open).rgb;
+  return mix(texture2D(weights, closed).rgb, texture2D(weights, open).rgb, opened);
 }
-vec2 twist(float weight, float angle, vec2 p, vec2 centre) {
+vec2 part(float weight, vec3 spring, vec2 centre, vec2 p) {
   vec2 q = p - centre;
-  return smoothstep(0.6, 1.0, weight) * angle * vec2(-q.y, q.x);
+  return weight * spring.xy + smoothstep(0.6, 1.0, weight) * spring.z * vec2(-q.y, q.x);
 }
 vec2 moved(vec2 at) {
-  vec3 a = map(0.0, at), b = map(1.0, at), c = map(2.0, at);
   vec2 p = vec2(at.x, at.y * TALL);
-  return a.r * push[0] + a.g * push[1] + a.b * push[2] + b.r * push[3] + b.g * push[4] + b.b * push[5]
-    + c.r * push[6] + c.g * push[7] + c.b * push[8]
-    + twist(a.r, turn[0], p, seat[0]) + twist(a.g, turn[1], p, seat[1]) + twist(a.b, turn[2], p, seat[2]);
+  vec3 a = map(0.0, at), b = map(1.0, at), c = map(2.0, at), d = map(3.0, at), e = map(4.0, at), f = map(5.0, at);
+  return part(a.r, push[0], seat[0], p) + part(a.g, push[1], seat[1], p) + part(a.b, push[2], seat[2], p)
+    + part(b.r, push[3], seat[3], p) + part(b.g, push[4], seat[4], p) + part(b.b, push[5], seat[5], p)
+    + part(c.r, push[6], seat[6], p) + part(c.g, push[7], seat[7], p) + part(c.b, push[8], seat[8], p)
+    + part(d.r, push[9], seat[9], p) + part(d.g, push[10], seat[10], p) + part(d.b, push[11], seat[11], p)
+    + part(e.r, push[12], seat[12], p) + part(e.g, push[13], seat[13], p) + part(e.b, push[14], seat[14], p)
+    + part(f.r, push[15], seat[15], p) + part(f.g, push[16], seat[16], p) + part(f.b, push[17], seat[17], p);
 }
 void main() {
   vec2 scale = vec2(1.0, 1.0 / TALL);
@@ -639,6 +921,7 @@ function setup() {
   glx.linkProgram(program);
   if (!glx.getProgramParameter(program, glx.LINK_STATUS)) {
     console.error(glx.getProgramInfoLog(program));
+    broken = true; // too old a graphics chip: the flowers stay as video
     glx = null;
     return;
   }
@@ -647,7 +930,7 @@ function setup() {
   glx.bufferData(glx.ARRAY_BUFFER, new Float32Array([-1, -1, 1, -1, -1, 1, 1, 1]), glx.STATIC_DRAW);
   glx.enableVertexAttribArray(0);
   glx.vertexAttribPointer(0, 2, glx.FLOAT, false, 0, 0);
-  for (const name of ['now', 'before', 'weights', 'fade', 'opened', 'push', 'seat', 'turn']) uni[name] = glx.getUniformLocation(program, name);
+  for (const name of ['now', 'before', 'weights', 'fade', 'opened', 'push', 'seat']) uni[name] = glx.getUniformLocation(program, name);
   glx.pixelStorei(glx.UNPACK_COLORSPACE_CONVERSION_WEBGL, glx.NONE);
   sheets = [texture(glx.LINEAR), texture(glx.LINEAR)];
   glx.activeTexture(glx.TEXTURE2);
@@ -660,7 +943,7 @@ stage.addEventListener('webglcontextlost', e => { e.preventDefault(); glx = null
 stage.addEventListener('webglcontextrestored', () => { glx = null; });
 
 function draw(dt) {
-  if (!living() || !bodies.length || !weightsImage.complete || !weightsImage.naturalWidth) return;
+  if (broken || !living() || !bodies.length || !weightsImage.complete || !weightsImage.naturalWidth) return;
   if (!glx) setup();
   if (!glx || front.readyState < 2 || front.seeking) return;
   // a new video in front: keep the last picture underneath and fade across
@@ -674,35 +957,35 @@ function draw(dt) {
   glx.texImage2D(glx.TEXTURE_2D, 0, glx.RGB, glx.RGB, glx.UNSIGNED_BYTE, front);
   glx.activeTexture(glx.TEXTURE1);
   glx.bindTexture(glx.TEXTURE_2D, fade < 1 ? sheets[1] : sheets[0]);
-  fade = Math.min(1, fade + dt / .35);
+  fade = Math.min(1, fade + dt / (front === bud ? .9 : .35));
   glx.uniform1i(uni.now, 0);
   glx.uniform1i(uni.before, 1);
   glx.uniform1f(uni.fade, fade);
   glx.uniform1f(uni.opened, opened());
   // a bent stem also dips a little, like a real one
-  glx.uniform2fv(uni.push, bodies.flatMap(b => [b.x, b.y + 1.2 * b.x * b.x]));
-  glx.uniform2fv(uni.seat, bodies.slice(0, 3).flatMap(b => b.seat));
-  glx.uniform1fv(uni.turn, bodies.slice(0, 3).map(b => b.a));
+  glx.uniform3fv(uni.push, bodies.flatMap(b => [b.x, b.y + 1.2 * b.x * b.x, b.seat ? b.a : 0]));
+  glx.uniform2fv(uni.seat, bodies.flatMap(b => b.seat || [0, 0]));
   glx.drawArrays(glx.TRIANGLE_STRIP, 0, 4);
   body.classList.add('warped');
 }
 
 /* ---------- fingers and mouse ---------- */
-function burst(x, y, count) {
+const PINKS = ['#ff7fb8', '#ffc4de', '#ffffff'], WHITES = ['#ffffff', '#fff3c4'], FESTIVE = ['#ffd27a', '#ffe9b0', '#ff7fb8', '#ffffff'];
+function burst(x, y, count, colors = PINKS) {
   const now = performance.now();
   rings.push({ x, y, born: now });
   for (let i = 0; i < count; i++) {
     const angle = random(0, Math.PI * 2), speed = random(.08, .42) * screen.w;
     bursts.push({
       x, y, born: now, life: random(900, 1700), vx: Math.cos(angle) * speed, vy: Math.sin(angle) * speed - .12 * screen.w,
-      size: random(10, 22), c: pick(['♥\uFE0E', '✿\uFE0E', '❀\uFE0E', '✦', '+', '*']), color: pick(['#ff7fb8', '#ffc4de', '#ffffff', '#f25a9e']),
+      size: random(10, 20), c: pick(['♥\uFE0E', '✿\uFE0E', '✦']), color: pick(colors),
     });
   }
 }
 
-// a quick tap: the part flinches away, a flower answers with a few sweet words
+// a quick tap: the part flinches away, a flower answers with a bell and a few sweet words
 function tap(x, y, found) {
-  if (!found) { burst(x, y, 5); return; }
+  if (!found) { burst(x, y, 5); chime(pick(BELLS), 0, .05); return; }
   const b = found.b, [px] = toPicture(x, y);
   b.vx += (found.px >= px ? 1 : -1) * random(.25, .5);
   b.vy += random(.1, .3);
@@ -710,14 +993,18 @@ function tap(x, y, found) {
   if (b.kind === 'bud' && !budded) {
     if (phase !== 'bloomed') return;
     body.classList.add('touched');
-    burst(x, y, 46);
+    burst(x, y, 30);
     openBud();
   } else if (isFlower(b)) {
     body.classList.add('touched');
-    burst(x, y, 24);
+    burst(x, y, 14, b.kind === 'orchid' ? WHITES : PINKS);
+    const step = noteIndex % 5 + (b.kind === 'orchid' ? 3 : 0);
+    chime(BELLS[step]);
+    chime(BELLS[(step + 2) % BELLS.length], .09, .08);
     notes.push({ text: NOTES[noteIndex++ % NOTES.length], x, y, born: performance.now() });
   } else {
     burst(x, y, 7);
+    rustle(.8);
   }
 }
 
@@ -751,14 +1038,7 @@ document.addEventListener('pointerdown', e => {
   held = { b: found.b, w: found.w, sx: finger.x, sy: finger.y, bx: found.b.x, by: found.b.y, rx: found.px - seat[0], ry: found.py - seat[1] };
   if (isFlower(found.b) && navigator.userActivation?.hasBeenActive) navigator.vibrate?.(8);
 });
-document.addEventListener('pointermove', e => {
-  move(e);
-  if (!living() || !finger.on) return;
-  const now = performance.now();
-  if (now - lastTrail < 60 || Math.hypot(finger.vx, finger.vy) < .25) return;
-  lastTrail = now;
-  bursts.push({ x: e.clientX, y: e.clientY, born: now, life: 800, vx: random(-20, 20), vy: random(-30, 10), size: random(8, 13), c: pick(['✦', '+', '·', '*']), color: '#ffd1e6' });
-});
+document.addEventListener('pointermove', move);
 document.addEventListener('pointerup', e => {
   const press = pressed, moved = press ? Math.hypot(e.clientX - press.x, e.clientY - press.y) : 99;
   pressed = null;
@@ -768,54 +1048,78 @@ document.addEventListener('pointerup', e => {
 document.addEventListener('pointercancel', () => { pressed = null; lift(); });
 document.documentElement.addEventListener('pointerleave', () => { finger.on = false; });
 
-/* ---------- messages that appear out of scrambled glyphs ---------- */
-let captionIndex = -1, captionTimers = [];
+/* ---------- messages that appear like fresh ink ---------- */
+let captionIndex = -1;
 function setCaption(index) {
   if (index === captionIndex) return;
   captionIndex = index;
-  captionTimers.forEach(clearTimeout);
-  captionTimers = [];
-  caption.classList.toggle('on', index >= 0);
-  if (index < 0) return;
-  caption.classList.toggle('final', index === FINAL);
+  const text = index < 0 ? '' : CAPTIONS[index][2];
+  caption.classList.toggle('on', !!text);
+  if (index === NEWYEAR) celebrate();
+  if (!text) return;
+  caption.classList.toggle('final', index === FINAL || index === NEWYEAR);
   caption.textContent = '';
   let order = 0;
-  for (const ch of CAPTIONS[index][2]) {
+  for (const ch of graphemes(text)) {
     if (ch === '\n') { caption.append(document.createElement('br')); continue; }
     const span = document.createElement('span');
     span.textContent = ch;
-    span.style.opacity = 0;
+    span.style.animationDelay = order++ * 45 + 'ms';
     caption.append(span);
-    captionTimers.push(setTimeout(() => {
-      span.style.opacity = 1;
-      if (ch === ' ') return;
-      span.textContent = pick(GLYPHS);
-      captionTimers.push(setTimeout(() => { span.textContent = ch; }, 120));
-    }, order++ * 45));
   }
 }
 
-/* ---------- smoke, sparkles, falling hearts, floating words and touch effects ---------- */
-const motes = Array.from({ length: 70 }, () => ({ x: Math.random(), y: Math.random(), v: random(.006, .03), s: random(9, 17), p: random(0, 6.3), c: pick(['.', '·', '+', '*', '✦']) }));
+/* ---------- smoke behind the letter, fireflies among the flowers, and touch effects ---------- */
 const smoke = Array.from({ length: 7 }, (_, i) => ({ x: Math.random(), y: Math.random(), r: random(.2, .42), p: random(0, 6.3), c: i % 2 ? '240,136,182' : '218,110,132' }));
-const petals = Array.from({ length: 16 }, () => ({ x: Math.random(), y: Math.random(), v: random(.025, .06), s: random(11, 20), p: random(0, 6.3), c: pick(['♥\uFE0E', '✿\uFE0E', '❀\uFE0E']) }));
-let words = [], nextWord = 0, bloomedAt = 0, haze = 1, lastFrame = 0;
-const mono = size => `${size}px "JetBrains Mono", monospace`;
+const motes = Array.from({ length: 28 }, () => ({ x: Math.random(), y: Math.random(), v: random(.005, .02), s: random(9, 15), p: random(0, 6.3), c: pick(['.', '·', '+', '✦']) }));
+// homes in picture widths; each firefly wanders around its own and shies away from a finger
+const flies = [[.16, .28], [.86, .16], [.9, .8], [.08, 1.0], [.34, 1.45]]
+  .map(([x, y], i) => ({ hx: x, hy: y, x, y, vx: 0, vy: 0, p: i * 2.1 }));
+let bloomedAt = 0, haze = 1, lastFrame = 0;
+const mono = size => `${size}px monospace`;
+
+function fireflies(g, now, step) {
+  const t = calm ? 0 : now / 1000, seen = clamp((now - bloomedAt) / 2500);
+  for (const f of flies) {
+    const tx = f.hx + .07 * Math.sin(t * .53 + f.p) + .03 * Math.sin(t * 1.31 + f.p * 3);
+    const ty = f.hy + .06 * Math.cos(t * .47 + f.p * 2) + .025 * Math.sin(t * 1.7 + f.p);
+    f.vx += (tx - f.x) * 3 * step;
+    f.vy += (ty - f.y) * 3 * step;
+    const dx = f.x - finger.x, dy = f.y - finger.y, distance = Math.hypot(dx, dy);
+    if (finger.on && distance < .18 && distance > 0) {
+      const shy = (.18 - distance) * 14 * step / distance;
+      f.vx += dx * shy;
+      f.vy += dy * shy;
+    }
+    f.vx *= Math.pow(.2, step);
+    f.vy *= Math.pow(.2, step);
+    f.x += f.vx * step;
+    f.y += f.vy * step;
+    const [x, y] = toScreen(f.x, f.y), radius = screen.w * .024;
+    const glow = seen * (.55 + .45 * Math.sin(now / 1000 * 2.3 + f.p * 5));
+    const fill = g.createRadialGradient(x, y, 0, x, y, radius);
+    fill.addColorStop(0, `rgba(255,246,196,${.95 * glow})`);
+    fill.addColorStop(.25, `rgba(255,214,120,${.45 * glow})`);
+    fill.addColorStop(1, 'rgba(255,200,90,0)');
+    g.fillStyle = fill;
+    g.fillRect(x - radius, y - radius, radius * 2, radius * 2);
+  }
+}
 
 function drawFx(now) {
-  const t = now / 1000, step = Math.min(.05, (now - lastFrame) / 1000), g = fx.getContext('2d'), { W, H, w, wide } = screen;
+  const t = now / 1000, step = Math.max(0, Math.min(.05, (now - lastFrame) / 1000)), g = fx.getContext('2d'), { W, H, w, wide } = screen;
   lastFrame = now;
   g.clearRect(0, 0, W, H);
-  const showing = phase === 'growing' || living();
+  const showing = phase === 'growing' || phase === 'bloomed' || phase === 'budding';
   haze += ((showing ? 0 : 1) - haze) * .03;
   const left = (W - w) / 2;
 
   for (const s of smoke) {
     const x = (s.x + .08 * Math.sin(t * .11 + s.p)) * W, y = (s.y + .06 * Math.cos(t * .09 + s.p)) * H;
     const radius = s.r * Math.max(W, H);
-    // while the lilies show, keep smoke only around the picture, not over it
+    // while the flowers show, keep smoke only around the picture, not over it
     const overPicture = x > left && x < left + w;
-    const alpha = .12 * haze + (wide && !overPicture ? .07 * (1 - haze) : 0);
+    const alpha = .12 * haze + (wide && !overPicture ? .06 * (1 - haze) : 0);
     if (alpha < .005) continue;
     const fill = g.createRadialGradient(x, y, 0, x, y, radius);
     fill.addColorStop(0, `rgba(${s.c},${alpha})`);
@@ -826,58 +1130,32 @@ function drawFx(now) {
 
   g.textAlign = 'center';
   g.textBaseline = 'middle';
-  for (const m of motes) {
-    const y = ((m.y - t * m.v) % 1 + 1) % 1;
-    g.globalAlpha = .12 + .6 * Math.pow(.5 + .5 * Math.sin(t * 1.7 + m.p), 3);
-    g.fillStyle = '#ffd3e8';
-    g.font = mono(m.s);
-    g.fillText(m.c, m.x * W, y * H);
+  if (haze > .02) {
+    g.fillStyle = '#ffd9e7';
+    for (const m of motes) {
+      const y = ((m.y - (calm ? 0 : t * m.v)) % 1 + 1) % 1;
+      g.globalAlpha = haze * (.1 + .55 * Math.pow(.5 + .5 * Math.sin(t * 1.4 + m.p), 3));
+      g.font = mono(m.s);
+      g.fillText(m.c, m.x * W, y * H);
+    }
+    g.globalAlpha = 1;
   }
-
-  g.shadowColor = '#ff69aa';
-  g.shadowBlur = 8;
-  if (living()) {
-    const since = clamp((now - bloomedAt) / 2500);
-    g.fillStyle = '#ff9ecb';
-    for (const p of petals) {
-      const y = (p.y + t * p.v) % 1;
-      g.globalAlpha = .6 * since;
-      g.font = mono(p.s);
-      g.fillText(p.c, p.x * W + 18 * Math.sin(t + p.p), y * H);
-    }
-    if (now > nextWord) {
-      nextWord = now + 1900;
-      // beside the picture on a laptop, near its edges on a phone
-      const side = Math.random() < .5;
-      const x = wide ? (side ? random(.15, .8) * left : left + w + random(.2, .85) * left)
-                     : left + w * (side ? random(.14, .24) : random(.76, .86));
-      words.push({ text: pick(WORDS), x, y: random(.3, .68) * H, born: now });
-    }
-    words = words.filter(word => now - word.born < 6000);
-    g.fillStyle = '#ffe4f2';
-    g.font = mono(clamp(w * .034, 12, 20));
-    for (const word of words) {
-      const age = (now - word.born) / 6000;
-      g.globalAlpha = .75 * Math.sin(Math.PI * age);
-      g.fillText(word.text, word.x, word.y - age * H * .14);
-    }
-  } else {
-    words = [];
-  }
+  if (living()) fireflies(g, now, step);
 
   // a flower lights up where it is touched
   rings = rings.filter(ring => now - ring.born < 900);
   for (const ring of rings) {
     const age = (now - ring.born) / 900, radius = w * (.08 + .28 * age);
     const fill = g.createRadialGradient(ring.x, ring.y, 0, ring.x, ring.y, radius);
-    fill.addColorStop(0, `rgba(255,190,220,${.6 * (1 - age)})`);
-    fill.addColorStop(.55, `rgba(255,105,170,${.3 * (1 - age)})`);
-    fill.addColorStop(1, 'rgba(255,105,170,0)');
-    g.globalAlpha = 1;
+    fill.addColorStop(0, `rgba(255,190,220,${.55 * (1 - age)})`);
+    fill.addColorStop(.55, `rgba(228,82,140,${.3 * (1 - age)})`);
+    fill.addColorStop(1, 'rgba(228,82,140,0)');
     g.fillStyle = fill;
     g.fillRect(ring.x - radius, ring.y - radius, radius * 2, radius * 2);
   }
 
+  g.shadowColor = '#e4528c';
+  g.shadowBlur = 8;
   bursts = bursts.filter(b => now - b.born < b.life);
   for (const b of bursts) {
     b.x += b.vx * step;
@@ -891,10 +1169,10 @@ function drawFx(now) {
   }
 
   notes = notes.filter(note => now - note.born < 2200);
-  g.font = 'bold ' + mono(clamp(w * .05, 16, 26));
+  g.font = `700 ${clamp(w * .075, 22, 40)}px Caveat, "Segoe Print", cursive`;
   for (const note of notes) {
     const age = (now - note.born) / 2200, half = g.measureText(note.text).width / 2 + 8;
-    g.globalAlpha = Math.min(1, age * 8, (1 - age) * 2.5);
+    g.globalAlpha = clamp(Math.min(age * 8, (1 - age) * 2.5));
     g.fillStyle = '#ffffff';
     g.shadowBlur = 14;
     const x = clamp(note.x, half, W - half), y = note.y - 30 - age * 60;
@@ -906,16 +1184,16 @@ function drawFx(now) {
 }
 
 function tick(now) {
+  const dt = Math.min(.05, (now - lastStep) / 1000 || 0);
+  physics(now);
+  draw(dt);
   drawFx(now);
   if (phase === 'growing') {
     const time = grow.currentTime;
     setCaption(CAPTIONS.findIndex(c => time >= c[0] && time < c[1]));
-  } else if (phase === 'bloomed' && !budded) {
-    setCaption(FINAL);
+  } else if (phase === 'bloomed' && finalAt) {
+    setCaption(now - finalAt < 6000 ? FINAL : NEWYEAR);
   }
-  const dt = Math.min(.05, (now - lastStep) / 1000 || 0);
-  physics(now);
-  draw(dt);
   if (phase === 'flying') $('loading').textContent = progress < 1 ? Math.round(progress * 100) + '%' : '';
   requestAnimationFrame(tick);
 }
